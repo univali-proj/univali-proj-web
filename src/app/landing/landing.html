@@ -147,27 +147,109 @@
   </section>
 
   <section id="login" class="section section-tinted" aria-labelledby="login-title">
-     <div class="page-width">
+    <div class="page-width">
       <div class="section-heading">
         <div>
           <p class="eyebrow">Crie ou entre na sua conta</p>
-          <h2 id="login-title">Login</h2>
+          <h2 id="login-title">
+            @if (auth.isAuthenticated()) {
+            Sua conta
+            } @else if (authMode() === 'login') {
+            Login
+            } @else {
+            Registre-se
+            }
+          </h2>
         </div>
+        @if (!auth.isAuthenticated()) {
         <p class="description">
-          Clique em <strong> Registre-se </strong> para criar sua conta
+          @if (authMode() === 'login') {
+          Não tem conta?
+          <button class="text-link auth-switch" type="button" (click)="toggleAuthMode()">
+            Registre-se
+          </button>
+          para criar sua conta.
+          } @else {
+          Já possui cadastro?
+          <button class="text-link auth-switch" type="button" (click)="toggleAuthMode()">
+            Entrar na conta
+          </button>
+          }
         </p>
+        }
       </div>
 
+      @if (auth.isAuthenticated()) {
       <div class="login-panel">
-        <input class="login-input" type="text" id="username" placeholder="Usuário">
-        <input class="login-input" type="text" id="password" type="password" placeholder="Senha">
-        <button class="btn-secondary" type="submit">
-          Login
-        </button>
+        <p class="login-status">
+          Conectado como <strong>{{ auth.user()?.name ?? auth.user()?.email ?? 'usuário autenticado' }}</strong>.
+        </p>
+        @if (authSuccess()) {
+        <p class="field-hint login-feedback" aria-live="polite">{{ authSuccess() }}</p>
+        }
+        @if (authError()) {
+        <p class="field-error" aria-live="polite">{{ authError() }}</p>
+        }
+        <div class="login-actions">
+          <button class="btn-secondary login-btn-solid" type="button" [disabled]="authSubmitting()"
+            (click)="verifySession()">
+            {{ authSubmitting() ? 'Validando...' : 'Validar sessão' }}
+          </button>
+          <button class="btn-secondary" type="button" [disabled]="authSubmitting()" (click)="logout()">
+            Sair
+          </button>
+        </div>
       </div>
+      } @else {
+      <form class="login-panel" novalidate (submit)="$event.preventDefault(); submitAuth()">
+        @if (authMode() === 'register') {
+        <div class="field-group">
+          <label class="field-label" for="login-name">Nome</label>
+          <input #nameField id="login-name" class="field" name="name" type="text"
+            autocomplete="name" required placeholder="Seu nome" [value]="name()"
+            [attr.aria-invalid]="authError() && !name().trim() ? 'true' : null"
+            (input)="updateName(nameField.value)" />
+        </div>
+        }
 
-      
-        
+        <div class="field-group">
+          <label class="field-label" for="login-email">E-mail</label>
+          <input #emailField id="login-email" class="field" name="email" type="email"
+            autocomplete="email" required placeholder="seu@email.com" [value]="email()"
+            [attr.aria-invalid]="authError() && !email().trim() ? 'true' : null"
+            (input)="updateEmail(emailField.value)" />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="login-password">Senha</label>
+          <input #passwordField id="login-password" class="field" name="password" type="password"
+            [attr.autocomplete]="authMode() === 'login' ? 'current-password' : 'new-password'" required
+            placeholder="Senha" [value]="password()"
+            [attr.aria-invalid]="authError() && !password() ? 'true' : null"
+            (input)="updatePassword(passwordField.value)" />
+        </div>
+
+        @if (authSuccess()) {
+        <p class="field-hint login-feedback" aria-live="polite">{{ authSuccess() }}</p>
+        }
+
+        <p class="field-error" aria-live="polite">
+          @if (authError()) {
+          {{ authError() }}
+          }
+        </p>
+
+        <div class="login-actions">
+          <button class="btn-secondary" type="submit" [disabled]="authSubmitting()">
+            @if (authSubmitting()) {
+            {{ authMode() === 'login' ? 'Entrando...' : 'Cadastrando...' }}
+            } @else {
+            {{ authMode() === 'login' ? 'Login' : 'Criar conta' }}
+            }
+          </button>
+        </div>
+      </form>
+      }
     </div>
   </section>
 </main>

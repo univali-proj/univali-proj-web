@@ -283,6 +283,47 @@ ng-icon {
   border-color: theme('colors.ink.DEFAULT');
 }
 
+.auth-switch {
+  min-height: auto;
+  padding-block: 0.25rem;
+  font-size: inherit;
+}
+
+.login-panel {
+  display: grid;
+  gap: 1.25rem;
+  padding: 1.75rem 1.5rem;
+  border-radius: 0.375rem;
+  background: theme('colors.secondary.600');
+}
+
+.login-status {
+  line-height: 1.6;
+}
+
+.login-feedback {
+  color: theme('colors.ink.DEFAULT');
+  font-weight: 600;
+}
+
+.login-actions {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.login-panel button {
+  width: 100%;
+  border-color: theme('colors.ink.DEFAULT');
+}
+
+.login-btn-solid {
+  background: theme('colors.canvas');
+}
+
+.login-btn-solid:active {
+  background: theme('colors.secondary.100');
+}
+
 .site-footer {
   display: grid;
   justify-items: center;
