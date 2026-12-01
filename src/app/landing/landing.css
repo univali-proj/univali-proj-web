@@ -39,6 +39,7 @@ nav,
   justify-content: space-between;
   gap: 2rem;
 }
+
 .business-name img {
   display: block;
   height: var(--header-height);
@@ -302,7 +303,8 @@ ng-icon {
 @media (max-width: 1023px) {
   .header-inner {
     --header-height: 4.5rem;
-    flex-wrap: wrap;  
+    flex-wrap: wrap;
+    flex-wrap: wrap;
     gap: 0;
   }
 

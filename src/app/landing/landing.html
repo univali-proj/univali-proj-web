@@ -205,17 +205,16 @@
         @if (authMode() === 'register') {
         <div class="field-group">
           <label class="field-label" for="login-name">Nome</label>
-          <input #nameField id="login-name" class="field" name="name" type="text"
-            autocomplete="name" required placeholder="Seu nome" [value]="name()"
-            [attr.aria-invalid]="authError() && !name().trim() ? 'true' : null"
+          <input #nameField id="login-name" class="field" name="name" type="text" autocomplete="name" required
+            placeholder="Seu nome" [value]="name()" [attr.aria-invalid]="authError() && !name().trim() ? 'true' : null"
             (input)="updateName(nameField.value)" />
         </div>
         }
 
         <div class="field-group">
           <label class="field-label" for="login-email">E-mail</label>
-          <input #emailField id="login-email" class="field" name="email" type="email"
-            autocomplete="email" required placeholder="seu@email.com" [value]="email()"
+          <input #emailField id="login-email" class="field" name="email" type="email" autocomplete="email" required
+            placeholder="seu@email.com" [value]="email()"
             [attr.aria-invalid]="authError() && !email().trim() ? 'true' : null"
             (input)="updateEmail(emailField.value)" />
         </div>
@@ -224,8 +223,7 @@
           <label class="field-label" for="login-password">Senha</label>
           <input #passwordField id="login-password" class="field" name="password" type="password"
             [attr.autocomplete]="authMode() === 'login' ? 'current-password' : 'new-password'" required
-            placeholder="Senha" [value]="password()"
-            [attr.aria-invalid]="authError() && !password() ? 'true' : null"
+            placeholder="Senha" [value]="password()" [attr.aria-invalid]="authError() && !password() ? 'true' : null"
             (input)="updatePassword(passwordField.value)" />
         </div>
 
