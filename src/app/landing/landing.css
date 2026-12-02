@@ -258,48 +258,6 @@ ng-icon {
   padding-block: 2rem;
 }
 
-.auth-switch {
-  padding-block: 0;
-  font-size: inherit;
-}
-
-.login-panel {
-  display: grid;
-  gap: 1.25rem;
-  width: min(100%, 32rem);
-  padding: 2rem;
-  border-radius: 0.375rem;
-  background: theme('colors.secondary.600');
-}
-
-.login-status {
-  line-height: 1.6;
-}
-
-.login-feedback {
-  color: theme('colors.ink.DEFAULT');
-  font-weight: 600;
-}
-
-.login-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.login-panel button {
-  border-color: theme('colors.ink.DEFAULT');
-}
-
-.login-btn-solid {
-  background: theme('colors.canvas');
-}
-
-.login-btn-solid:hover {
-  background: theme('colors.secondary.100');
-}
-
 @media (max-width: 1023px) {
   .header-inner {
     --header-height: 4.5rem;
@@ -367,10 +325,6 @@ ng-icon {
 
   .contact-panel {
     grid-template-columns: 1fr;
-    padding: 1.75rem;
-  }
-
-  .login-panel {
     padding: 1.75rem;
   }
 

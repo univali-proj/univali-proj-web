@@ -103,6 +103,14 @@ o chamador controla `next`, `error` e os operadores RxJS.
 
 ## Documentação
 
+### Acesso à conta
+
+O link **Login** da página inicial navega para `/login`, que carrega o componente
+`Login`, em `src/app/login/login.ts`. A tela é independente da landing page, sem seu
+cabeçalho de navegação, e oferece o botão **Voltar à página inicial**.
+O login, o cadastro e as ações da sessão ficam nessa tela; a opção **Registre-se**
+aparece abaixo do formulário.
+
 A paleta fica em `tailwind.config.js`, carregada pelo CSS global com `@config`.
 `brand-600` preserva `#FF669A` nos detalhes; botões usam bege e texto marrom para manter o contraste.
 Ícones devem ser importados e registrados em `src/app/shared/ui/icons.ts`.

@@ -1,5 +1,6 @@
 import { Component, DestroyRef, inject } from '@angular/core';
 import { NgIcon } from '@ng-icons/core';
+import { RouterLink } from '@angular/router';
 import { Landing } from './landing';
 
 /*
@@ -9,7 +10,7 @@ import { Landing } from './landing';
 */
 @Component({
   selector: 'app-landing-mobile',
-  imports: [NgIcon],
+  imports: [NgIcon, RouterLink],
   templateUrl: './landing-mobile.html',
   styleUrl: './landing-mobile.css',
 })
