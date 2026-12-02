@@ -1,11 +1,12 @@
 import { DOCUMENT } from '@angular/common';
 import { Component, ElementRef, HostListener, inject, signal, viewChild } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { NgIcon } from '@ng-icons/core';
 import { environment } from '../../env/environment.local';
 
 @Component({
   selector: 'app-landing',
-  imports: [NgIcon],
+  imports: [NgIcon, RouterLink],
   templateUrl: './landing.html',
   styleUrl: './landing.css',
 })
@@ -35,7 +36,7 @@ export class Landing {
     { title: 'Docinhos para completar', image: 'hero4.jpg', description: 'Brigadeiros, beijinho, leite ninho e outros acompanhamentos.' },
   ];
   protected readonly steps = [
-    { title: 'Entregas', description: 'Temos opção de entrega ou retirada em nosso endereço em Camboriú, bairro Santa Regina. Em pedidos para domingo, a entrega será feita no sábado.'  },
+    { title: 'Entregas', description: 'Temos opção de entrega ou retirada em nosso endereço em Camboriú, bairro Santa Regina. Em pedidos para domingo, a entrega será feita no sábado.' },
     { title: 'Pagamentos', description: 'Aceitamos PIX, cartão de crédito ou débito via link. O pedido só será efetuado com o pagamento integral do valor no dia da reserva da data.' },
     { title: 'Cancelamentos', description: 'O valor é devolvido 100% para pedidos cancelados até 7 dias antes da entrega e 50% para pedidos até 4 dias antes da entrega.' },
   ];
@@ -84,7 +85,7 @@ export class Landing {
     }
   }
 
-  protected openProducts(): void {}
+  protected openProducts(): void { }
 
   protected updateContactMessage(message: string): void {
     this.contactMessage.set(message);

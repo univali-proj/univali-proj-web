@@ -14,6 +14,7 @@
       @for (item of navigation; track item.id) {
       <a [href]="'#' + item.id" (click)="closeMenu()">{{ item.label }}</a>
       }
+      <a routerLink="/login" (click)="closeMenu()">Login</a>
     </nav>
   </div>
 </header>
@@ -145,6 +146,7 @@
       </button>
     </form>
   </section>
+
 </main>
 
 <footer class="page-width site-footer">

@@ -1,0 +1,95 @@
+<main class="login-page" aria-labelledby="login-title">
+  <div class="login-top">
+    <img class="login-logo" src="logotr.png" alt="Confitto" />
+    <a class="btn-secondary return-link" routerLink="/">
+      <span>Voltar<span class="return-detail"> à página inicial</span></span>
+    </a>
+  </div>
+
+  <div class="login-content">
+    <div class="login-heading">
+      <p class="eyebrow">Sua conta Confitto</p>
+      <h1 id="login-title">
+        @if (auth.isAuthenticated()) {
+        Sua conta
+        } @else if (authMode() === 'login') {
+        Entrar
+        } @else {
+        Crie sua conta
+        }
+      </h1>
+    </div>
+
+    @if (auth.isAuthenticated()) {
+    <div class="login-panel">
+      <p class="login-status">
+        Conectado como <strong>{{ auth.user()?.name ?? auth.user()?.email ?? 'usuário autenticado' }}</strong>.
+      </p>
+      @if (authSuccess()) {
+      <p class="field-hint login-feedback" aria-live="polite">{{ authSuccess() }}</p>
+      }
+      @if (authError()) {
+      <p class="field-error" aria-live="polite">{{ authError() }}</p>
+      }
+      <div class="login-actions">
+        <button class="btn-primary" type="button" [disabled]="authSubmitting()" (click)="verifySession()">
+          {{ authSubmitting() ? 'Validando...' : 'Validar sessão' }}
+        </button>
+        <button class="btn-secondary" type="button" [disabled]="authSubmitting()" (click)="logout()">
+          Sair
+        </button>
+      </div>
+    </div>
+    } @else {
+    <form class="login-panel" novalidate [attr.aria-busy]="authSubmitting()"
+      (submit)="$event.preventDefault(); submitAuth()">
+      @if (authMode() === 'register') {
+      <div class="field-group">
+        <label class="field-label" for="login-name">Nome</label>
+        <input #nameField id="login-name" class="field" name="name" type="text" autocomplete="name" required
+          placeholder="Seu nome" [value]="name()" [attr.aria-invalid]="authError() && !name().trim() ? 'true' : null"
+          aria-describedby="auth-error" (input)="updateName(nameField.value)" />
+      </div>
+      }
+
+      <div class="field-group">
+        <label class="field-label" for="login-email">E-mail</label>
+        <input #emailField id="login-email" class="field" name="email" type="email" autocomplete="email" required
+          placeholder="seu@email.com" [value]="email()" [attr.aria-invalid]="authError() && !email().trim() ? 'true' : null"
+          aria-describedby="auth-error" (input)="updateEmail(emailField.value)" />
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="login-password">Senha</label>
+        <input #passwordField id="login-password" class="field" name="password" type="password"
+          [attr.autocomplete]="authMode() === 'login' ? 'current-password' : 'new-password'" required
+          placeholder="Senha" [value]="password()" [attr.aria-invalid]="authError() && !password() ? 'true' : null"
+          aria-describedby="auth-error" (input)="updatePassword(passwordField.value)" />
+      </div>
+
+      @if (authSuccess()) {
+      <p class="field-hint login-feedback" aria-live="polite">{{ authSuccess() }}</p>
+      }
+      <p id="auth-error" class="field-error" aria-live="polite">{{ authError() }}</p>
+
+      <button class="btn-primary" type="submit" [disabled]="authSubmitting()">
+        @if (authSubmitting()) {
+        {{ authMode() === 'login' ? 'Entrando...' : 'Cadastrando...' }}
+        } @else {
+        {{ authMode() === 'login' ? 'Entrar' : 'Criar conta' }}
+        }
+      </button>
+    </form>
+
+    <p class="auth-switch">
+      @if (authMode() === 'login') {
+      Não tem conta?
+      <button type="button" [disabled]="authSubmitting()" (click)="toggleAuthMode()">Registre-se</button>
+      } @else {
+      Já possui cadastro?
+      <button type="button" [disabled]="authSubmitting()" (click)="toggleAuthMode()">Entrar na conta</button>
+      }
+    </p>
+    }
+  </div>
+</main>
