@@ -42,7 +42,6 @@ export class Landing {
     { id: 'encomendas', label: 'Como encomendar' },
     { id: 'contato', label: 'Contato' },
     { id: 'login', label: 'Login' }
-    { id: 'login', label: 'Login' }
   ];
   protected readonly previews = [
     { title: 'Escolha o sabor do bolo', image: 'hero2.jpg', description: 'Tradicionais ou especiais; ninho, prestígio, nutella e muito mais.' },
