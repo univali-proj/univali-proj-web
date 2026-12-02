@@ -17,4 +17,9 @@ export const routes: Routes = [
     loadComponent: () => import('./login/login').then((module) => module.Login),
     title: 'Entrar | Confitto',
   },
+  {
+    path: 'admin/dashboard',
+    loadComponent: () => import('./admin/dashboard').then((module) => module.Dashboard),
+    title: 'Painel administrativo | Confitto',
+  },
 ];

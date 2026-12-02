@@ -42,6 +42,7 @@ export class AuthService {
   readonly token = this.tokenState.asReadonly();
   readonly user = this.userState.asReadonly();
   readonly isAuthenticated = computed(() => Boolean(this.tokenState()));
+  readonly isAdmin = computed(() => this.userState()?.role === 'admin');
 
   getToken(): string | null {
     return this.tokenState();
@@ -82,6 +83,9 @@ export class AuthService {
 
     if (user) {
       this.saveUser(user);
+    } else {
+      storage?.removeItem(USER_STORAGE_KEY);
+      this.userState.set(null);
     }
   }
 

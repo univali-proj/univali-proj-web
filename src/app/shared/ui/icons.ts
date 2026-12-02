@@ -2,6 +2,7 @@ import {
   matAddRound,
   matArrowForwardRound,
   matCloseRound,
+  matDashboardRound,
   matMenuRound,
   matSearchOffRound,
 } from '@ng-icons/material-symbols/round';
@@ -14,6 +15,7 @@ export const ICONS = {
   matAddRound,
   matArrowForwardRound,
   matCloseRound,
+  matDashboardRound,
   matMenuRound,
   matSearchOffRound,
 };

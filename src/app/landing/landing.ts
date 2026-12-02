@@ -3,6 +3,7 @@ import { Component, ElementRef, HostListener, inject, signal, viewChild } from '
 import { RouterLink } from '@angular/router';
 import { NgIcon } from '@ng-icons/core';
 import { environment } from '../../env/environment.local';
+import { AuthService } from '../core/auth/auth.service';
 
 @Component({
   selector: 'app-landing',
@@ -12,6 +13,7 @@ import { environment } from '../../env/environment.local';
 })
 export class Landing {
   protected readonly document = inject(DOCUMENT);
+  protected readonly auth = inject(AuthService);
   private readonly header = viewChild<ElementRef<HTMLElement>>('header');
   private readonly menuButton = viewChild<ElementRef<HTMLButtonElement>>('menuButton');
   private readonly contactField = viewChild<ElementRef<HTMLTextAreaElement>>('contactField');
