@@ -1,0 +1,22 @@
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <a class="block w-fit" routerLink="/admin/dashboard" aria-label="Confitto — painel administrativo">
+      <img src="logotr.png" alt="" />
+    </a>
+  </div>
+
+  <nav aria-label="Navegação administrativa">
+    @for (section of sections; track section.label) {
+    <section class="sidebar-section" [attr.aria-label]="section.label">
+      <p class="section-label">{{ section.label }}</p>
+      @for (link of section.links; track link.route) {
+      <a class="sidebar-link" [routerLink]="link.route" routerLinkActive="sidebar-link-active"
+        [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page">
+        <ng-icon [name]="link.icon" aria-hidden="true" />
+        <span>{{ link.label }}</span>
+      </a>
+      }
+    </section>
+    }
+  </nav>
+</aside>

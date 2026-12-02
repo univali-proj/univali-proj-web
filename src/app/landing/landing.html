@@ -2,28 +2,27 @@
 
 <header #header class="site-header" [class.header-hidden]="headerHidden()" (focusin)="revealHeader()">
   <div class="page-width header-inner">
-    <div class="flex items-center gap-2">
-      @if (auth.isAdmin()) {
-      <a class="inline-flex min-h-12 min-w-12 items-center justify-center rounded-md hover:bg-secondary-100"
-        routerLink="/admin/dashboard" aria-label="Painel administrativo">
-        <ng-icon class="text-2xl" name="matDashboardRound" aria-hidden="true" />
-      </a>
-      }
-      <a class="business-name" href="#inicio" (click)="closeMenu()" aria-label="Confitto — início">
-        <img src="logotr.png" alt="" />
-      </a>
-    </div>
-    <button #menuButton class="menu-toggle" type="button" [attr.aria-expanded]="menuOpen()"
+    <a class="business-name" href="#inicio" (click)="closeMenu()" aria-label="Confitto — início">
+      <img src="logotr.png" alt="" />
+    </a>
+    <button #menuButton class="menu-toggle max-[1023px]:ml-auto" type="button" [attr.aria-expanded]="menuOpen()"
       aria-controls="section-navigation" [attr.aria-label]="menuOpen() ? 'Fechar menu' : 'Abrir menu'"
       (click)="toggleMenu()">
       <ng-icon [name]="menuOpen() ? 'matCloseRound' : 'matMenuRound'" aria-hidden="true" />
     </button>
-    <nav id="section-navigation" aria-label="Seções da página" [class.menu-open]="menuOpen()">
+    <nav id="section-navigation" class="ml-auto max-[1023px]:order-last max-[1023px]:ml-0"
+      aria-label="Seções da página" [class.menu-open]="menuOpen()">
       @for (item of navigation; track item.id) {
       <a [href]="'#' + item.id" (click)="closeMenu()">{{ item.label }}</a>
       }
       <a routerLink="/login" (click)="closeMenu()">Login</a>
     </nav>
+    @if (auth.isAdmin()) {
+    <a class="inline-flex min-h-12 min-w-12 items-center justify-center rounded-md hover:bg-secondary-100"
+      routerLink="/admin/dashboard" aria-label="Painel de administrador" title="Painel de administrador">
+      <ng-icon class="text-2xl" name="matDashboardRound" aria-hidden="true" />
+    </a>
+    }
   </div>
 </header>
 
