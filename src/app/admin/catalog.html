@@ -151,16 +151,13 @@
       <span id="catalog-price-currency" class="sr-only">Valor em reais.</span>
       <p id="catalog-price-hint" class="field-hint">
         @if (table.kind === 'accompaniment') {
-        {{ editing() ? 'Preço unitário. Deixe em branco para manter o preço atual.' : 'Informe o preço unitário, como 2,00.' }}
+        {{ editing() ? 'Preço unitário. Deixe em branco para manter o preço atual.' : 'Informe o preço por unidade.' }}
         } @else {
-        {{ editing() ? 'Deixe em branco para manter o preço atual.' : 'Informe o valor.' }}
+        {{ editing() ? 'Deixe em branco para manter o preço atual.' : '' }}
         }
       </p>
       <p id="catalog-price-error" class="field-error" aria-live="polite">{{ priceError() }}</p>
     </div>
-    }
-    @if (!editing()) {
-    <p class="field-hint">Novos itens são criados como ativos.</p>
     }
     @if (saveError()) {
     <div class="save-error" role="alert">
