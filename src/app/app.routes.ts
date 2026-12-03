@@ -58,6 +58,7 @@ export const routes: Routes = [
   {
     path: 'user',
     loadComponent: () => import('./user/user-layout').then((module) => module.UserLayout),
+    canActivateChild: [authGuard],
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'products' },
       {

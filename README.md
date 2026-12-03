@@ -135,8 +135,13 @@ correspondem aos filtros aplicados.
 ### Área do cliente
 
 Os botões **Ver produtos** da página inicial levam à área do cliente em `/user/products`.
-O menu também oferece `/user/cart` e `/user/orders`; por enquanto, as três páginas
-apresentam apenas seus cabeçalhos. O acesso a `/user` direciona para produtos.
+As páginas exigem autenticação. Em `/user/products`, os tamanhos ativos são exibidos com
+seus preços; tamanhos sem preço também aparecem. Em `/user/cart`, pedidos ativos não pagos
+e não cancelados aparecem em cartões. Em `/user/orders`, pedidos ativos pagos ou cancelados
+aparecem em uma tabela de consulta. A paginação de carrinho e pedidos corresponde a todos
+os pedidos ativos da API, portanto uma página pode não conter itens da categoria escolhida.
+As ações de seleção, pagamento e cancelamento ainda não estão disponíveis. O acesso a
+`/user` direciona para produtos.
 Administradores também podem acessar o dashboard pela sidebar da área do cliente e
 voltar ao carrinho pela seção **Usuário** da sidebar administrativa.
 

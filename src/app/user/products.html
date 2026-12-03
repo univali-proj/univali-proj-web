@@ -1,0 +1,33 @@
+<app-page-header title="Faça um pedido" description="Escolha os produtos para o seu pedido." />
+
+<section aria-labelledby="sizes-title">
+  <div class="section-heading">
+    <h2 id="sizes-title">Tamanhos de bolo</h2>
+    <p>Escolha o tamanho para começar seu pedido.</p>
+  </div>
+  @if (sizes.loading()) {
+  <p class="message" role="status"><app-spinner [diameter]="18" /> Carregando tamanhos...</p>
+  } @else if (sizes.error()) {
+  <div class="message" role="alert">
+    {{ sizes.error() }}
+    <button class="retry-button" type="button" (click)="sizes.retry()">Tentar novamente</button>
+  </div>
+  } @else if (sizes.items().length === 0) {
+  <p class="message">Nenhum tamanho disponível.</p>
+  } @else {
+  <div class="card-grid size-grid">
+    @for (size of sizes.items(); track size.id) {
+    <article class="card size-card">
+      <h3>{{ size.name }}</h3>
+      <p class="price">{{ size.price === null ? 'Preço indisponível' : formatPrice(size.price) }}</p>
+      <button class="btn-primary" type="button" disabled title="Disponível em breve">Selecionar</button>
+    </article>
+    }
+  </div>
+  <p class="action-hint">A seleção estará disponível em breve.</p>
+  }
+  @if (!sizes.error() && sizes.total() > 0) {
+  <app-user-pagination [page]="sizes.page()" [totalPages]="sizes.totalPages()" [disabled]="sizes.loading()"
+    (changePage)="sizes.load($event)" />
+  }
+</section>
