@@ -9,6 +9,7 @@ import {
   matDashboardRound,
   matErrorRound,
   matMenuRound,
+  matReceiptLongRound,
   matSearchOffRound,
   matWarningRound,
 } from '@ng-icons/material-symbols/round';
@@ -28,6 +29,7 @@ export const ICONS = {
   matDashboardRound,
   matErrorRound,
   matMenuRound,
+  matReceiptLongRound,
   matSearchOffRound,
   matWarningRound,
 };

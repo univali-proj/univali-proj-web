@@ -1,8 +1,11 @@
-import { Component, Signal } from '@angular/core';
+import { Component, inject, Signal, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { NgIcon } from '@ng-icons/core';
+import { ApiService } from '../../../core/http/api.service';
 import type { ICONS } from '../icons';
 import { Spinner } from '../spinner/spinner';
+import { ToastService } from '../toast/toast.service';
 
 interface SidebarLink {
   label: string;
@@ -24,11 +27,16 @@ interface SidebarSection {
   styleUrl: './admin-sidebar.css',
 })
 export class AdminSidebar {
+  private readonly api = inject(ApiService);
+  private readonly toast = inject(ToastService);
+  private readonly ordersCount = signal<number | 'Erro' | null>(null);
+
   protected readonly sections: SidebarSection[] = [
     {
       label: 'Principal',
       links: [
         { label: 'Dashboard', route: '/admin/dashboard', icon: 'matDashboardRound', badge: false },
+        { label: 'Pedidos', route: '/admin/orders', icon: 'matReceiptLongRound', badge: true, badgeLabel: this.ordersCount },
       ],
     },
     {
@@ -40,4 +48,25 @@ export class AdminSidebar {
       ],
     },
   ];
+
+  constructor() {
+    this.api.get<unknown>('/admin/orders/count').pipe(takeUntilDestroyed()).subscribe({
+      next: (response) => {
+        if (
+          typeof response === 'object' && response !== null && 'count' in response &&
+          typeof response.count === 'number' && Number.isSafeInteger(response.count) && response.count >= 0
+        ) {
+          this.ordersCount.set(response.count);
+        } else {
+          this.showOrdersCountError();
+        }
+      },
+      error: () => this.showOrdersCountError(),
+    });
+  }
+
+  private showOrdersCountError(): void {
+    this.ordersCount.set('Erro');
+    this.toast.error('Não foi possível carregar a quantidade de pedidos.');
+  }
 }

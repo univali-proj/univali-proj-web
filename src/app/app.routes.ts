@@ -27,6 +27,11 @@ export const routes: Routes = [
         title: 'Painel administrativo | Confitto',
       },
       {
+        path: 'orders',
+        loadComponent: () => import('./admin/orders').then((module) => module.Orders),
+        title: 'Pedidos | Confitto',
+      },
+      {
         path: 'cakes',
         loadComponent: () => import('./admin/cakes').then((module) => module.Cakes),
         title: 'Bolos | Confitto',
