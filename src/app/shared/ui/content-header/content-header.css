@@ -1,0 +1,47 @@
+@reference '../../../../styles.css';
+
+:host {
+  display: block;
+}
+
+.content-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.header-copy {
+  min-width: 0;
+}
+
+h1 {
+  color: theme('colors.ink.primary');
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+
+p {
+  margin-top: 0.5rem;
+  color: theme('colors.ink.tertiary');
+  font-size: 0.875rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-left: auto;
+}
+
+.header-actions ng-icon {
+  flex: none;
+  font-size: 1.25rem;
+}
