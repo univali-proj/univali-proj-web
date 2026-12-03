@@ -44,18 +44,12 @@ h2 {
   font-size: 0.875rem;
 }
 
-.create-button {
-  min-height: 2.5rem;
-  padding: 0.5rem 1rem;
-  font-size: 0.875rem;
-}
-
 ng-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex: none;
-  font-size: 1.25rem;
+  font-size: 1.125rem;
   line-height: 1;
 }
 
