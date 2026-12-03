@@ -18,7 +18,7 @@
         @let badgeLabel = link.badgeLabel?.();
         <span class="sidebar-badge">
           @if (badgeLabel !== null && badgeLabel !== undefined) {
-          {{ badgeLabel }}
+          <span class="sidebar-badge-label">{{ badgeLabel }}</span>
           } @else {
           <app-spinner [diameter]="16" />
           }
