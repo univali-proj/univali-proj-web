@@ -129,6 +129,8 @@ um único reembolso, integral ou parcial, para um pagamento de pedido cancelado.
 transfere dinheiro: o reembolso deve ter sido feito externamente. Em caso de falha incerta,
 confira os registros e os logs antes de tentar novamente, sem repetir o pagamento externo.
 Os filtros aceitam o código UUID completo e datas de pagamento em UTC, com limites inclusivos.
+O botão **Download** baixa um relatório em PDF com os registros de todas as páginas que
+correspondem aos filtros aplicados.
 
 ### Acesso à conta
 

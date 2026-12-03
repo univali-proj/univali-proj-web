@@ -1,4 +1,7 @@
-<app-content-header title="Financeiro" subtitle="Registros de pagamentos e reembolsos." />
+<app-content-header title="Financeiro" subtitle="Registros de pagamentos e reembolsos."
+  primary-action-label="Download" primary-action-icon="matDownloadRound"
+  [primary-action-disabled]="downloading() || filterPending() || loading()"
+  (primary-action)="download()" />
 
 <section class="filter-card" aria-label="Filtro de registros financeiros" [formGroup]="filters">
   <div class="filter-field">

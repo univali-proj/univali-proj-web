@@ -4,7 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { NgIcon } from '@ng-icons/core';
 import { parse } from 'lossless-json';
-import { EMPTY, Subject, catchError, debounceTime, switchMap, tap } from 'rxjs';
+import { EMPTY, Subject, catchError, debounceTime, finalize, switchMap, tap } from 'rxjs';
 import { ApiService } from '../core/http/api.service';
 import { formatReais, parseReais, priceInputValue } from '../shared/currency';
 import { ContentHeader } from '../shared/ui/content-header/content-header';
@@ -30,6 +30,20 @@ interface FinanceFilters {
   filter: string;
   from: string;
   to: string;
+}
+
+function filterParams(filters: FinanceFilters): Record<string, string> {
+  const params: Record<string, string> = {};
+  if (filters.filter) {
+    params['filter'] = filters.filter;
+  }
+  if (filters.from) {
+    params['from'] = filters.from;
+  }
+  if (filters.to) {
+    params['to'] = filters.to;
+  }
+  return params;
 }
 
 const MAX_AMOUNT = 9223372036854775807n;
@@ -128,6 +142,7 @@ export class Finance {
   protected readonly page = signal(1);
   protected readonly pageSize = signal(20);
   protected readonly loading = signal(false);
+  protected readonly downloading = signal(false);
   protected readonly error = signal('');
   protected readonly selected = signal<FinanceRecord | null>(null);
   protected readonly amount = new FormControl('', { nonNullable: true });
@@ -142,16 +157,7 @@ export class Finance {
   constructor() {
     this.requests.pipe(
       switchMap(({ page, filters }) => {
-        const params: Record<string, string | number> = { page, page_size: this.pageSize() };
-        if (filters.filter) {
-          params['filter'] = filters.filter;
-        }
-        if (filters.from) {
-          params['from'] = filters.from;
-        }
-        if (filters.to) {
-          params['to'] = filters.to;
-        }
+        const params = { ...filterParams(filters), page, page_size: this.pageSize() };
         return this.api.getText('/admin/finance-records', { params }).pipe(
           catchError((error: unknown) => {
             this.loading.set(false);
@@ -202,6 +208,34 @@ export class Finance {
 
   protected retry(): void {
     this.load(this.requestedPage);
+  }
+
+  protected download(): void {
+    if (this.downloading() || this.filterPending() || this.loading()) {
+      return;
+    }
+    this.downloading.set(true);
+    this.api.getBlob('/admin/finance-records/download', {
+      params: filterParams(this.appliedFilters),
+      headers: { Accept: 'application/pdf' },
+    }).pipe(
+      finalize(() => this.downloading.set(false)),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe({
+      next: (pdf) => {
+        if (pdf.type.split(';')[0].trim().toLowerCase() !== 'application/pdf' || pdf.size === 0) {
+          this.toast.error('Não foi possível interpretar o PDF recebido.');
+          return;
+        }
+        const url = URL.createObjectURL(pdf);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'registros-financeiros.pdf';
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 0);
+      },
+      error: () => this.toast.error('Não foi possível baixar o relatório financeiro.'),
+    });
   }
 
   protected totalPages(): number {
