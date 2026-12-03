@@ -14,6 +14,16 @@
         [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page">
         <ng-icon [name]="link.icon" aria-hidden="true" />
         <span>{{ link.label }}</span>
+        @if (link.badge) {
+        @let badgeLabel = link.badgeLabel?.();
+        <span class="sidebar-badge">
+          @if (badgeLabel !== null && badgeLabel !== undefined) {
+          {{ badgeLabel }}
+          } @else {
+          <app-spinner [diameter]="16" />
+          }
+        </span>
+        }
       </a>
       }
     </section>

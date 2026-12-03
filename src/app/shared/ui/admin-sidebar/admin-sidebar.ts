@@ -1,27 +1,42 @@
-import { Component } from '@angular/core';
+import { Component, Signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { NgIcon } from '@ng-icons/core';
+import type { ICONS } from '../icons';
+import { Spinner } from '../spinner/spinner';
+
+interface SidebarLink {
+  label: string;
+  route: string;
+  icon: keyof typeof ICONS;
+  badge: boolean;
+  badgeLabel?: Signal<string | number | null | undefined>;
+}
+
+interface SidebarSection {
+  label: string;
+  links: SidebarLink[];
+}
 
 @Component({
   selector: 'app-admin-sidebar',
-  imports: [NgIcon, RouterLink, RouterLinkActive],
+  imports: [NgIcon, RouterLink, RouterLinkActive, Spinner],
   templateUrl: './admin-sidebar.html',
   styleUrl: './admin-sidebar.css',
 })
 export class AdminSidebar {
-  protected readonly sections = [
+  protected readonly sections: SidebarSection[] = [
     {
       label: 'Principal',
       links: [
-        { label: 'Dashboard', route: '/admin/dashboard', icon: 'matDashboardRound' },
+        { label: 'Dashboard', route: '/admin/dashboard', icon: 'matDashboardRound', badge: false },
       ],
     },
     {
       label: 'Produtos',
       links: [
-        { label: 'Bolos', route: '/admin/cakes', icon: 'matCakeRound' },
-        { label: 'Decorações', route: '/admin/decorations', icon: 'matCelebrationRound' },
-        { label: 'Acompanhamentos', route: '/admin/accompaniments', icon: 'matCookieRound' },
+        { label: 'Bolos', route: '/admin/cakes', icon: 'matCakeRound', badge: false },
+        { label: 'Decorações', route: '/admin/decorations', icon: 'matCelebrationRound', badge: false },
+        { label: 'Acompanhamentos', route: '/admin/accompaniments', icon: 'matCookieRound', badge: false },
       ],
     },
   ];
