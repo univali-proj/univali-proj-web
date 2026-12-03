@@ -140,8 +140,11 @@ seus preços; tamanhos sem preço também aparecem. Em `/user/cart`, pedidos ati
 e não cancelados aparecem em cartões. Em `/user/orders`, pedidos ativos pagos ou cancelados
 aparecem em uma tabela de consulta. A paginação de carrinho e pedidos corresponde a todos
 os pedidos ativos da API, portanto uma página pode não conter itens da categoria escolhida.
-As ações de seleção, pagamento e cancelamento ainda não estão disponíveis. O acesso a
-`/user` direciona para produtos.
+O pedido é montado por etapas e o rascunho fica na sessão do navegador. Ao confirmar,
+ele é criado no servidor e o cliente pode iniciar o pagamento ou deixá-lo para depois.
+O botão **Pagamento** no carrinho também cria ou recupera a sessão de pagamento. O retorno
+da Stripe não confirma o pagamento: o estado é consultado novamente no carrinho.
+O cancelamento pelo carrinho ainda não está disponível. O acesso a `/user` direciona para produtos.
 Administradores também podem acessar o dashboard pela sidebar da área do cliente e
 voltar ao carrinho pela seção **Usuário** da sidebar administrativa.
 

@@ -30,11 +30,16 @@
         <div><dt>Endereço</dt><dd>{{ order.address ?? 'Não informado' }}</dd></div>
         }
       </dl>
+      @if (failedPaymentId() === order.id) {
+      <p class="payment-error" role="alert">{{ paymentError() }}</p>
+      }
       <div class="card-actions">
-        <button class="btn-primary" type="button" disabled title="Disponível em breve">Pagamento</button>
+        <button class="btn-primary" type="button" [disabled]="payingId() !== null" (click)="pay(order.id)">
+          @if (payingId() === order.id) { <app-spinner [diameter]="18" /> Aguarde... } @else { Pagamento }
+        </button>
         <button class="btn-danger" type="button" disabled title="Disponível em breve">Cancelar</button>
       </div>
-      <p class="action-hint">Pagamento e cancelamento disponíveis em breve.</p>
+      <p class="action-hint">Cancelamento disponível em breve.</p>
     </article>
     }
   </div>

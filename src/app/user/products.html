@@ -1,33 +1,148 @@
-<app-page-header title="Faça um pedido" description="Escolha os produtos para o seu pedido." />
+<app-page-header title="Faça um pedido" description="Monte seu pedido por etapas." />
 
-<section aria-labelledby="sizes-title">
+@if (identityError()) {
+<p class="form-error" role="alert">{{ identityError() }}</p>
+} @else {
+@if (cache.warning()) {
+<p class="cache-warning" role="alert">{{ cache.warning() }} As alterações podem ser perdidas ao recarregar a página.</p>
+}
+<nav class="step-navigation" aria-label="Etapas do pedido">
+  @for (label of steps; track label; let index = $index) {
+  <button type="button" class="step-button" [class.step-current]="draft().step === index"
+    [disabled]="index > maxStep() || submitting()" [attr.aria-current]="draft().step === index ? 'step' : null"
+    (click)="goToStep(index)">
+    <span class="step-number">{{ index + 1 }}</span>{{ label }}
+  </button>
+  }
+</nav>
+
+@if (draft().step < 4) {
+<section aria-labelledby="selection-title">
   <div class="section-heading">
-    <h2 id="sizes-title">Tamanhos de bolo</h2>
-    <p>Escolha o tamanho para começar seu pedido.</p>
+    <h2 id="selection-title">
+      @switch (draft().step) {
+      @case (0) { Tamanhos de bolo }
+      @case (1) { Sabores de bolo }
+      @case (2) { Decorações }
+      @case (3) { Acompanhamentos }
+      }
+    </h2>
+    <p>
+      @switch (draft().step) {
+      @case (0) { Escolha o tamanho para começar seu pedido. }
+      @case (1) { Escolha o sabor do bolo. }
+      @case (2) { Escolha uma decoração ou continue sem decoração. }
+      @case (3) { Escolha um acompanhamento ou continue sem acompanhamento. }
+      }
+    </p>
   </div>
-  @if (sizes.loading()) {
-  <p class="message" role="status"><app-spinner [diameter]="18" /> Carregando tamanhos...</p>
-  } @else if (sizes.error()) {
+  @if (draft().step >= 2) {
+  <button class="btn-secondary none-button" type="button" (click)="selectNone()">Nenhum</button>
+  }
+  @if (resource().loading()) {
+  <p class="message" role="status"><app-spinner [diameter]="18" /> Carregando opções...</p>
+  } @else if (resource().error()) {
   <div class="message" role="alert">
-    {{ sizes.error() }}
-    <button class="retry-button" type="button" (click)="sizes.retry()">Tentar novamente</button>
+    {{ resource().error() }}
+    <button class="retry-button" type="button" (click)="resource().retry()">Tentar novamente</button>
   </div>
-  } @else if (sizes.items().length === 0) {
-  <p class="message">Nenhum tamanho disponível.</p>
+  } @else if (resource().items().length === 0) {
+  <p class="message">Nenhuma opção disponível nesta página.</p>
   } @else {
   <div class="card-grid size-grid">
-    @for (size of sizes.items(); track size.id) {
+    @for (item of resource().items(); track item.id) {
     <article class="card size-card">
-      <h3>{{ size.name }}</h3>
-      <p class="price">{{ size.price === null ? 'Preço indisponível' : formatPrice(size.price) }}</p>
-      <button class="btn-primary" type="button" disabled title="Disponível em breve">Selecionar</button>
+      <h3>{{ item.name }}</h3>
+      @if (draft().step !== 1) {
+      <p class="price">{{ item.price === null ? 'Preço indisponível' : formatPrice(item.price) }}</p>
+      @if (draft().step === 3 && item.price !== null) {
+      <p class="unit-hint">Preço unitário</p>
+      }
+      }
+      <button class="btn-primary" type="button" [disabled]="!item.active || (draft().step !== 1 && item.price === null)"
+        [attr.aria-label]="'Selecionar ' + item.name" (click)="select(item)">
+        {{ selectedId() === item.id ? 'Selecionado' : 'Selecionar' }}
+      </button>
     </article>
     }
   </div>
-  <p class="action-hint">A seleção estará disponível em breve.</p>
   }
-  @if (!sizes.error() && sizes.total() > 0) {
-  <app-user-pagination [page]="sizes.page()" [totalPages]="sizes.totalPages()" [disabled]="sizes.loading()"
-    (changePage)="sizes.load($event)" />
+  @if (!resource().error() && resource().total() > 0) {
+  <app-user-pagination [page]="resource().page()" [totalPages]="resource().totalPages()" [disabled]="resource().loading()"
+    (changePage)="resource().load($event)" />
+  }
+  @if (draft().step > 0) {
+  <div class="step-actions">
+    <button class="btn-secondary" type="button" (click)="goToStep(draft().step - 1)">Voltar</button>
+  </div>
   }
 </section>
+} @else {
+<section class="review-card" aria-labelledby="delivery-title">
+  <h2 id="delivery-title">Entrega do pedido</h2>
+  <dl class="review-summary">
+    <div><dt>Tamanho</dt><dd>{{ draft().size?.name }}</dd></div>
+    <div><dt>Sabor</dt><dd>{{ draft().flavor?.name }}</dd></div>
+    <div><dt>Decoração</dt><dd>{{ draft().decoration?.name ?? 'Nenhuma' }}</dd></div>
+    <div><dt>Acompanhamento</dt><dd>{{ draft().accompaniment?.name ?? 'Nenhum' }}</dd></div>
+  </dl>
+  <form (submit)="$event.preventDefault(); create()" novalidate>
+    @if (draft().accompaniment) {
+    <div class="field-group">
+      <label class="field-label" for="accompaniment-quantity">Quantidade de acompanhamentos</label>
+      <input #quantity id="accompaniment-quantity" class="field quantity-field" type="number" min="1"
+        max="2147483647" step="1" inputmode="numeric" [value]="draft().quantity"
+        (input)="updateQuantity(quantity.value)" />
+    </div>
+    }
+    <fieldset class="delivery-options">
+      <legend class="field-label">Como deseja receber?</legend>
+      <label><input type="radio" name="delivery" [checked]="!draft().delivery" (change)="updateDelivery(false)" /> Pegar na loja</label>
+      <label><input type="radio" name="delivery" [checked]="draft().delivery" (change)="updateDelivery(true)" /> Entrega no meu endereço</label>
+    </fieldset>
+    @if (draft().delivery) {
+    <div class="field-group">
+      <label class="field-label" for="delivery-address">Endereço de entrega</label>
+      <input #address id="delivery-address" class="field" type="text" autocomplete="street-address"
+        [value]="draft().address" (input)="updateAddress(address.value)" required />
+    </div>
+    }
+    @if (formError()) {
+    <p class="form-error" role="alert">{{ formError() }}</p>
+    }
+    @if (draft().uncertain) {
+    <div class="uncertain-message" role="alert">
+      <p>O pedido pode ter sido criado. Confira o carrinho antes de tentar novamente para evitar pedidos duplicados.</p>
+      <div class="step-actions">
+        <button class="btn-secondary" type="button" (click)="openCart()">Ver carrinho</button>
+        <button class="btn-secondary" type="button" (click)="confirmChecked()">Já conferi o carrinho</button>
+      </div>
+    </div>
+    }
+    <div class="step-actions">
+      <button class="btn-primary" type="submit" [disabled]="submitting() || draft().uncertain">Adicionar ao carrinho</button>
+      <button class="btn-secondary" type="button" [disabled]="submitting()" (click)="goToStep(3)">Voltar e editar o pedido</button>
+    </div>
+  </form>
+</section>
+}
+}
+
+<dialog #loadingDialog class="loading-dialog" aria-label="Adicionando pedido ao carrinho" (cancel)="$event.preventDefault()">
+  <app-spinner [diameter]="32" />
+  <span>Adicionando pedido ao carrinho...</span>
+</dialog>
+
+<dialog #paymentDialog class="payment-dialog" aria-labelledby="payment-title" (cancel)="onPaymentCancel($event)">
+  <h2 id="payment-title">Pedido adicionado ao carrinho</h2>
+  <p>Deseja pagar agora ou continuar mais tarde pelo carrinho?</p>
+  @if (paymentError()) {
+  <p class="form-error" role="alert">{{ paymentError() }}</p>
+  }
+  <div class="dialog-actions">
+    <button class="btn-secondary" type="button" [disabled]="paying()" (click)="later()">Pagar depois</button>
+    <button class="btn-primary" type="button" [disabled]="paying()" (click)="pay()">
+      @if (paying()) { <app-spinner [diameter]="18" /> Aguarde... } @else { Pagar agora }
+    </button>
+  </div>
+</dialog>

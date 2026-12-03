@@ -85,6 +85,11 @@
   margin-top: -0.5rem;
 }
 
+.payment-error {
+  color: theme('colors.danger');
+  font-size: 0.875rem;
+}
+
 .size-card .price {
   color: theme('colors.ink.primary');
   font-size: 1.125rem;
