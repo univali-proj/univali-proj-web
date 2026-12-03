@@ -2,6 +2,7 @@ import { Component, inject, Signal, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { NgIcon } from '@ng-icons/core';
+import { AuthService } from '../../../core/auth/auth.service';
 import { ApiService } from '../../../core/http/api.service';
 import type { ICONS } from '../icons';
 import { Spinner } from '../spinner/spinner';
@@ -28,6 +29,7 @@ interface SidebarSection {
 })
 export class AdminSidebar {
   private readonly api = inject(ApiService);
+  private readonly auth = inject(AuthService);
   private readonly toast = inject(ToastService);
   private readonly ordersCount = signal<number | 'Erro' | null>(null);
 
@@ -61,7 +63,11 @@ export class AdminSidebar {
           this.showOrdersCountError();
         }
       },
-      error: () => this.showOrdersCountError(),
+      error: (error: unknown) => {
+        if (!(error instanceof HttpErrorResponse && error.status === 401 && !this.auth.isAuthenticated())) {
+          this.showOrdersCountError();
+        }
+      },
     });
   }
 
@@ -70,3 +76,4 @@ export class AdminSidebar {
     this.toast.error('Não foi possível carregar a quantidade de pedidos.');
   }
 }
+import { HttpErrorResponse } from '@angular/common/http';

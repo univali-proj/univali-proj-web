@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { isMobile } from 'is-mobile';
+import { authGuard } from './core/auth/auth.guard';
 
 export const routes: Routes = [
   {
@@ -20,6 +21,7 @@ export const routes: Routes = [
   {
     path: 'admin',
     loadComponent: () => import('./admin/admin-layout').then((module) => module.AdminLayout),
+    canActivateChild: [authGuard],
     children: [
       {
         path: 'dashboard',

@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../core/auth/auth.service';
 
 @Component({
@@ -11,6 +11,8 @@ import { AuthService } from '../core/auth/auth.service';
 })
 export class Login {
   protected readonly auth = inject(AuthService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly nameField = viewChild<ElementRef<HTMLInputElement>>('nameField');
   private readonly emailField = viewChild<ElementRef<HTMLInputElement>>('emailField');
   private readonly passwordField = viewChild<ElementRef<HTMLInputElement>>('passwordField');
@@ -106,10 +108,13 @@ export class Login {
           this.authSuccess.set('Login realizado com sucesso.');
           if (!response.user) {
             this.auth.fetchCurrentUser().subscribe({
+              next: () => this.returnAfterLogin(),
               error: (error: unknown) => {
                 this.authError.set(this.extractAuthError(error, 'Não foi possível carregar os dados da sua conta.'));
               },
             });
+          } else {
+            this.returnAfterLogin();
           }
         },
         error: (error: unknown) => {
@@ -157,6 +162,16 @@ export class Login {
 
   private isValidEmail(value: string): boolean {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+  }
+
+  private returnAfterLogin(): void {
+    const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+    if (
+      returnUrl?.startsWith('/') && !returnUrl.startsWith('//') && !returnUrl.includes('\\') &&
+      returnUrl !== '/login' && !returnUrl.startsWith('/login?') && !returnUrl.startsWith('/login#')
+    ) {
+      void this.router.navigateByUrl(returnUrl);
+    }
   }
 
   protected logout(): void {
