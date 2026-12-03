@@ -18,8 +18,20 @@ export class ApiService {
     return this.http.get<T>(buildApiUrl(endpoint), options);
   }
 
+  getText(endpoint: string, options?: ApiRequestOptions): Observable<string> {
+    return this.http.get(buildApiUrl(endpoint), { ...options, responseType: 'text' });
+  }
+
+  getBlob(endpoint: string, options?: ApiRequestOptions): Observable<Blob> {
+    return this.http.get(buildApiUrl(endpoint), { ...options, responseType: 'blob' });
+  }
+
   post<T = unknown>(endpoint: string, body: unknown, options?: ApiRequestOptions): Observable<T> {
     return this.http.post<T>(buildApiUrl(endpoint), body, options);
+  }
+
+  postText(endpoint: string, body: string, options?: ApiRequestOptions): Observable<string> {
+    return this.http.post(buildApiUrl(endpoint), body, { ...options, responseType: 'text' });
   }
 
   put<T = unknown>(endpoint: string, body: unknown, options?: ApiRequestOptions): Observable<T> {

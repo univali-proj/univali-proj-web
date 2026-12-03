@@ -1,9 +1,26 @@
 import {
+  matAccountBalanceWalletRound,
   matAddRound,
   matArrowForwardRound,
+  matBlockRound,
+  matCakeRound,
+  matCelebrationRound,
+  matCheckCircleRound,
+  matChevronLeftRound,
+  matChevronRightRound,
+  matKeyboardArrowDownRound,
   matCloseRound,
+  matCookieRound,
+  matCurrencyExchangeRound,
+  matDashboardRound,
+  matDownloadRound,
+  matEditRound,
+  matErrorRound,
   matMenuRound,
+  matReceiptLongRound,
   matSearchOffRound,
+  matSearchRound,
+  matWarningRound,
 } from '@ng-icons/material-symbols/round';
 
 /*
@@ -11,9 +28,26 @@ import {
     possa carregar em app.config.ts
 */
 export const ICONS = {
+  matAccountBalanceWalletRound,
   matAddRound,
   matArrowForwardRound,
+  matBlockRound,
+  matCakeRound,
+  matCelebrationRound,
+  matCheckCircleRound,
+  matChevronLeftRound,
+  matChevronRightRound,
+  matKeyboardArrowDownRound,
   matCloseRound,
+  matCookieRound,
+  matCurrencyExchangeRound,
+  matDashboardRound,
+  matDownloadRound,
+  matEditRound,
+  matErrorRound,
   matMenuRound,
+  matReceiptLongRound,
   matSearchOffRound,
+  matSearchRound,
+  matWarningRound,
 };

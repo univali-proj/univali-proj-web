@@ -1,0 +1,62 @@
+@reference '../../styles.css';
+
+.orders-card {
+  margin-top: 1.25rem;
+}
+
+table {
+  min-width: 30rem;
+}
+
+.date-filter {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.filter-card {
+  align-items: end;
+}
+
+.filter-hint {
+  flex-basis: 100%;
+  color: theme('colors.ink.muted');
+  font-size: 0.75rem;
+}
+
+form {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+.price-field {
+  position: relative;
+}
+
+.price-field .field {
+  padding-left: 2.75rem;
+}
+
+.price-prefix {
+  position: absolute;
+  top: 50%;
+  left: 0.75rem;
+  transform: translateY(-50%);
+  color: theme('colors.ink.tertiary');
+  font-size: 0.875rem;
+  pointer-events: none;
+}
+
+.field-error {
+  color: theme('colors.danger');
+}
+
+.field-error:empty {
+  display: none;
+}
+
+@media (max-width: 39.99rem) {
+  .price-prefix {
+    font-size: 1rem;
+  }
+}

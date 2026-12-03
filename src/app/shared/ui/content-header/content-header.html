@@ -1,0 +1,33 @@
+<header class="content-header">
+  <div class="header-copy">
+    <h1>{{ title() }}</h1>
+    <p>{{ subtitle() }}</p>
+  </div>
+
+  @if (secondaryActionLabel() || secondaryActionIcon() || primaryActionLabel() || primaryActionIcon()) {
+  <div class="header-actions">
+    @if (secondaryActionLabel() || secondaryActionIcon()) {
+    <button class="btn-secondary" type="button" [attr.aria-label]="secondaryActionLabel() || 'Ação secundária'"
+      (click)="secondaryAction.emit()">
+      @if (secondaryActionIcon(); as icon) {
+      <ng-icon [name]="icon" aria-hidden="true" />
+      }
+      @if (secondaryActionLabel(); as label) {
+      <span>{{ label }}</span>
+      }
+    </button>
+    }
+    @if (primaryActionLabel() || primaryActionIcon()) {
+    <button class="btn-primary" type="button" [disabled]="primaryActionDisabled()" [attr.aria-label]="primaryActionLabel() || 'Ação principal'"
+      (click)="primaryAction.emit()">
+      @if (primaryActionIcon(); as icon) {
+      <ng-icon [name]="icon" aria-hidden="true" />
+      }
+      @if (primaryActionLabel(); as label) {
+      <span>{{ label }}</span>
+      }
+    </button>
+    }
+  </div>
+  }
+</header>

@@ -1,7 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { Observable, tap } from 'rxjs';
-import { ApiService } from '../http/api.service';
+import { ApiService, ApiRequestOptions } from '../http/api.service';
 
 export interface AuthUser {
   id: number;
@@ -42,6 +42,7 @@ export class AuthService {
   readonly token = this.tokenState.asReadonly();
   readonly user = this.userState.asReadonly();
   readonly isAuthenticated = computed(() => Boolean(this.tokenState()));
+  readonly isAdmin = computed(() => this.userState()?.role === 'admin');
 
   getToken(): string | null {
     return this.tokenState();
@@ -59,10 +60,13 @@ export class AuthService {
     return this.api.post<AuthUser>('/auth/register', payload);
   }
 
-  fetchCurrentUser(): Observable<AuthUser> {
-    return this.api.get<AuthUser>('/auth/me').pipe(
+  fetchCurrentUser(options?: ApiRequestOptions): Observable<AuthUser> {
+    const token = this.getToken();
+    return this.api.get<AuthUser>('/auth/me', options).pipe(
       tap((user) => {
-        this.saveUser(user);
+        if (this.getToken() === token) {
+          this.saveUser(user);
+        }
       }),
     );
   }
@@ -82,6 +86,9 @@ export class AuthService {
 
     if (user) {
       this.saveUser(user);
+    } else {
+      storage?.removeItem(USER_STORAGE_KEY);
+      this.userState.set(null);
     }
   }
 

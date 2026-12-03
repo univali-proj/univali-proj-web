@@ -100,8 +100,37 @@ Passe endpoints relativos à API, não URLs absolutas. Para consultas, prefira a
 No ambiente de produção, o resultado é `https://confitto-api.vercel.app/api/v1/products`.
 O serviço retorna o `Observable` sem fazer `subscribe`, tratar erros ou tentar novamente;
 o chamador controla `next`, `error` e os operadores RxJS.
+Para respostas JSON que precisam preservar inteiros grandes, `getText` e `postText` retornam
+o texto sem conversão numérica; o chamador deve interpretar o conteúdo sem perda de precisão.
 
 ## Documentação
+
+### Administração de bolos
+
+Em `/admin/cakes`, sabores e tamanhos são exibidos em tabelas com paginação independente.
+O formulário de tamanho recebe valores em reais; a API recebe os preços em centavos.
+Sabores não possuem preço. Erros de criação ou alteração não são repetidos automaticamente:
+confira o catálogo e os registros antes de tentar novamente.
+
+Em `/admin/decorations`, decorações também são paginadas e seus preços são informados em reais.
+O cadastro fica no cabeçalho da página e as alterações usam o mesmo fluxo de bolos.
+Em `/admin/accompaniments`, o mesmo fluxo é usado para os acompanhamentos, com preço unitário em reais.
+
+### Pedidos administrativos
+
+Em `/admin/orders`, a lista paginada mostra pedidos pagos e ativos. O filtro aceita o código UUID completo.
+O cancelamento não faz reembolso nem remove o pedido ativo da lista; a conclusão o torna inativo.
+As datas são apresentadas no fuso horário do navegador.
+
+### Financeiro
+
+Em `/admin/finance`, os registros de pagamento e reembolso são paginados. É possível registrar
+um único reembolso, integral ou parcial, para um pagamento de pedido cancelado. O registro não
+transfere dinheiro: o reembolso deve ter sido feito externamente. Em caso de falha incerta,
+confira os registros e os logs antes de tentar novamente, sem repetir o pagamento externo.
+Os filtros aceitam o código UUID completo e datas de pagamento em UTC, com limites inclusivos.
+O botão **Download** baixa um relatório em PDF com os registros de todas as páginas que
+correspondem aos filtros aplicados.
 
 ### Acesso à conta
 

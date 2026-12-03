@@ -1,0 +1,19 @@
+.toast-container {
+  bottom: 0.75rem;
+  right: 0.75rem;
+  width: min(24rem, calc(100vw - 1.5rem));
+  gap: 0.5rem;
+}
+
+.toast {
+  pointer-events: auto;
+  touch-action: pan-y;
+}
+
+.toast.dragging {
+  transition: none;
+}
+
+.toast-dismiss {
+  padding-inline: 1rem;
+}
