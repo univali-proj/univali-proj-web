@@ -110,6 +110,9 @@ O formulário de tamanho recebe valores em reais; a API recebe os preços em cen
 Sabores não possuem preço. Erros de criação ou alteração não são repetidos automaticamente:
 confira o catálogo e os registros antes de tentar novamente.
 
+Em `/admin/decorations`, decorações também são paginadas e seus preços são informados em reais.
+O cadastro fica no cabeçalho da página e as alterações usam o mesmo fluxo de bolos.
+
 ### Acesso à conta
 
 O link **Login** da página inicial navega para `/login`, que carrega o componente

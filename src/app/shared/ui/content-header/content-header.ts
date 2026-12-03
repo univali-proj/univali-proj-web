@@ -13,6 +13,7 @@ export class ContentHeader {
   readonly subtitle = input.required<string>();
   readonly primaryActionLabel = input<string | undefined>(undefined, { alias: 'primary-action-label' });
   readonly primaryActionIcon = input<keyof typeof ICONS | undefined>(undefined, { alias: 'primary-action-icon' });
+  readonly primaryActionDisabled = input(false, { alias: 'primary-action-disabled' });
   readonly primaryAction = output<void>({ alias: 'primary-action' });
   readonly secondaryActionLabel = input<string | undefined>(undefined, { alias: 'secondary-action-label' });
   readonly secondaryActionIcon = input<keyof typeof ICONS | undefined>(undefined, { alias: 'secondary-action-icon' });

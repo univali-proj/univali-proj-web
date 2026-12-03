@@ -18,7 +18,7 @@
     </button>
     }
     @if (primaryActionLabel() || primaryActionIcon()) {
-    <button class="btn-primary" type="button" [attr.aria-label]="primaryActionLabel() || 'Ação principal'"
+    <button class="btn-primary" type="button" [disabled]="primaryActionDisabled()" [attr.aria-label]="primaryActionLabel() || 'Ação principal'"
       (click)="primaryAction.emit()">
       @if (primaryActionIcon(); as icon) {
       <ng-icon [name]="icon" aria-hidden="true" />
