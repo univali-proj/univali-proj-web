@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
 import { ToastService } from '../../shared/ui/toast/toast.service';
 import { buildApiUrl } from '../http/api-url';
+import { SESSION_GUARD_REQUEST } from './auth-context';
 import { AuthService } from './auth.service';
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
@@ -43,7 +44,10 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
         const returnUrl = destination ? router.serializeUrl(destination) : router.url;
         auth.logout();
         toast.error('Sua sessão expirou. Faça login novamente.');
-        if (returnUrl !== '/login' && !returnUrl.startsWith('/login?') && !returnUrl.startsWith('/login#')) {
+        if (
+          !req.context.get(SESSION_GUARD_REQUEST) && returnUrl !== '/login' &&
+          !returnUrl.startsWith('/login?') && !returnUrl.startsWith('/login#')
+        ) {
           void router.navigate(['/login'], { queryParams: { returnUrl } });
         }
       }

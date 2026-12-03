@@ -1,7 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { Observable, tap } from 'rxjs';
-import { ApiService } from '../http/api.service';
+import { ApiService, ApiRequestOptions } from '../http/api.service';
 
 export interface AuthUser {
   id: number;
@@ -60,10 +60,13 @@ export class AuthService {
     return this.api.post<AuthUser>('/auth/register', payload);
   }
 
-  fetchCurrentUser(): Observable<AuthUser> {
-    return this.api.get<AuthUser>('/auth/me').pipe(
+  fetchCurrentUser(options?: ApiRequestOptions): Observable<AuthUser> {
+    const token = this.getToken();
+    return this.api.get<AuthUser>('/auth/me', options).pipe(
       tap((user) => {
-        this.saveUser(user);
+        if (this.getToken() === token) {
+          this.saveUser(user);
+        }
       }),
     );
   }
