@@ -137,13 +137,16 @@ correspondem aos filtros aplicados.
 Os botões **Ver produtos** da página inicial levam à área do cliente em `/user/products`.
 O menu também oferece `/user/cart` e `/user/orders`; por enquanto, as três páginas
 apresentam apenas seus cabeçalhos. O acesso a `/user` direciona para produtos.
+Administradores também podem acessar o dashboard pela sidebar da área do cliente e
+voltar ao carrinho pela seção **Usuário** da sidebar administrativa.
 
 ### Acesso à conta
 
 O link **Login** da página inicial navega para `/login`, que carrega o componente
 `Login`, em `src/app/login/login.ts`. A tela é independente da landing page, sem seu
 cabeçalho de navegação, e oferece o botão **Voltar à página inicial**.
-O login, o cadastro e as ações da sessão ficam nessa tela; a opção **Registre-se**
+Após o login, o usuário é direcionado ao carrinho, ou à rota anterior quando houver uma.
+O login e o cadastro ficam nessa tela; a opção **Registre-se**
 aparece abaixo do formulário.
 
 A paleta fica em `tailwind.config.js`, carregada pelo CSS global com `@config`.
