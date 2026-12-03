@@ -112,6 +112,7 @@ confira o catálogo e os registros antes de tentar novamente.
 
 Em `/admin/decorations`, decorações também são paginadas e seus preços são informados em reais.
 O cadastro fica no cabeçalho da página e as alterações usam o mesmo fluxo de bolos.
+Em `/admin/accompaniments`, o mesmo fluxo é usado para os acompanhamentos, com preço unitário em reais.
 
 ### Acesso à conta
 

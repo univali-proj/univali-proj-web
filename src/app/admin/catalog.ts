@@ -8,7 +8,7 @@ import { ContentHeader } from '../shared/ui/content-header/content-header';
 import { Spinner } from '../shared/ui/spinner/spinner';
 import { ToastService } from '../shared/ui/toast/toast.service';
 
-type CatalogKind = 'flavor' | 'size' | 'decoration';
+type CatalogKind = 'flavor' | 'size' | 'decoration' | 'accompaniment';
 
 interface CatalogItem {
   id: number;
@@ -104,7 +104,7 @@ export class Catalog implements OnInit {
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   private readonly currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 
-  readonly mode = input.required<'cakes' | 'decorations'>();
+  readonly mode = input.required<'cakes' | 'decorations' | 'accompaniments'>();
   protected tables: CatalogTable[] = [];
   protected readonly form = new FormGroup({
     name: new FormControl('', { nonNullable: true }),
@@ -118,14 +118,20 @@ export class Catalog implements OnInit {
   protected readonly saveError = signal('');
 
   ngOnInit(): void {
-    this.tables = this.mode() === 'cakes'
-      ? [
-          { kind: 'flavor', title: 'Sabores', singular: 'sabor', description: 'Sabores disponíveis para os bolos.', endpoint: '/admin/cake-flavors', state: signal(createTableState()) },
-          { kind: 'size', title: 'Tamanhos', singular: 'tamanho', description: 'Tamanhos e preços dos bolos.', endpoint: '/admin/cake-sizes', state: signal(createTableState()) },
-        ]
-      : [
-          { kind: 'decoration', title: 'Decorações', singular: 'decoração', description: 'Decorações e preços disponíveis para os bolos.', endpoint: '/admin/cake-decorations', state: signal(createTableState()) },
-        ];
+    if (this.mode() === 'cakes') {
+      this.tables = [
+        { kind: 'flavor', title: 'Sabores', singular: 'sabor', description: 'Sabores disponíveis para os bolos.', endpoint: '/admin/cake-flavors', state: signal(createTableState()) },
+        { kind: 'size', title: 'Tamanhos', singular: 'tamanho', description: 'Tamanhos e preços dos bolos.', endpoint: '/admin/cake-sizes', state: signal(createTableState()) },
+      ];
+    } else if (this.mode() === 'decorations') {
+      this.tables = [
+        { kind: 'decoration', title: 'Decorações', singular: 'decoração', description: 'Decorações e preços disponíveis para os bolos.', endpoint: '/admin/cake-decorations', state: signal(createTableState()) },
+      ];
+    } else {
+      this.tables = [
+        { kind: 'accompaniment', title: 'Acompanhamentos', singular: 'acompanhamento', description: 'Acompanhamentos e preços unitários disponíveis.', endpoint: '/admin/accompaniments', state: signal(createTableState()) },
+      ];
+    }
     for (const table of this.tables) {
       this.load(table, 1);
     }

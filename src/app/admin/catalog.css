@@ -201,6 +201,30 @@ form {
   gap: 1rem;
 }
 
+.price-field {
+  position: relative;
+}
+
+.price-field .field {
+  padding-left: 2.75rem;
+}
+
+.price-prefix {
+  position: absolute;
+  top: 50%;
+  left: 0.75rem;
+  transform: translateY(-50%);
+  color: theme('colors.ink.tertiary');
+  font-size: 0.875rem;
+  pointer-events: none;
+}
+
+@media (max-width: 39.99rem) {
+  .price-prefix {
+    font-size: 1rem;
+  }
+}
+
 .field-error {
   color: theme('colors.danger');
 }

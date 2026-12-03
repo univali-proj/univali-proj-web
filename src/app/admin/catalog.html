@@ -1,7 +1,8 @@
 @if (mode() === 'cakes') {
 <app-content-header title="Bolos" subtitle="Gerencie os sabores e tamanhos disponíveis para os bolos." />
 } @else {
-<app-content-header title="Decorações" subtitle="Gerencie as decorações disponíveis para os bolos."
+<app-content-header [title]="tables[0].title"
+  [subtitle]="mode() === 'decorations' ? 'Gerencie as decorações disponíveis para os bolos.' : 'Gerencie os acompanhamentos disponíveis.'"
   primary-action-label="Criar novo" primary-action-icon="matAddRound"
   [primary-action-disabled]="tables[0].state().loading || tables[0].state().pendingId !== null"
   (primary-action)="openForm(tables[0])" />
@@ -140,12 +141,20 @@
     </div>
     @if (table.kind !== 'flavor') {
     <div class="field-group">
-      <label class="field-label" for="catalog-price">Preço em reais</label>
-      <input id="catalog-price" class="field" type="text" formControlName="price" inputmode="decimal"
-        autocomplete="off" placeholder="0,00" [readonly]="saving()" [attr.aria-invalid]="priceError() ? 'true' : null"
-        aria-describedby="catalog-price-hint catalog-price-error" />
+      <label class="field-label" for="catalog-price">Preço</label>
+      <div class="price-field">
+        <span class="price-prefix" aria-hidden="true">R$</span>
+        <input id="catalog-price" class="field" type="text" formControlName="price" inputmode="decimal"
+          autocomplete="off" placeholder="0,00" [readonly]="saving()" [attr.aria-invalid]="priceError() ? 'true' : null"
+          aria-describedby="catalog-price-currency catalog-price-hint catalog-price-error" />
+      </div>
+      <span id="catalog-price-currency" class="sr-only">Valor em reais.</span>
       <p id="catalog-price-hint" class="field-hint">
-        {{ editing() ? 'Deixe em branco para manter o preço atual.' : 'Informe o valor em reais, por exemplo, 120,00.' }}
+        @if (table.kind === 'accompaniment') {
+        {{ editing() ? 'Preço unitário. Deixe em branco para manter o preço atual.' : 'Informe o preço unitário, como 2,00.' }}
+        } @else {
+        {{ editing() ? 'Deixe em branco para manter o preço atual.' : 'Informe o valor.' }}
+        }
       </p>
       <p id="catalog-price-error" class="field-error" aria-live="polite">{{ priceError() }}</p>
     </div>

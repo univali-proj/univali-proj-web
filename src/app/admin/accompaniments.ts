@@ -1,7 +1,9 @@
 import { Component } from '@angular/core';
+import { Catalog } from './catalog';
 
 @Component({
   selector: 'app-accompaniments',
-  template: '',
+  imports: [Catalog],
+  template: '<app-catalog mode="accompaniments" />',
 })
 export class Accompaniments {}
