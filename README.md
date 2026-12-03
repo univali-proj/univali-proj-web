@@ -132,6 +132,12 @@ Os filtros aceitam o código UUID completo e datas de pagamento em UTC, com limi
 O botão **Download** baixa um relatório em PDF com os registros de todas as páginas que
 correspondem aos filtros aplicados.
 
+### Área do cliente
+
+Os botões **Ver produtos** da página inicial levam à área do cliente em `/user/products`.
+O menu também oferece `/user/cart` e `/user/orders`; por enquanto, as três páginas
+apresentam apenas seus cabeçalhos. O acesso a `/user` direciona para produtos.
+
 ### Acesso à conta
 
 O link **Login** da página inicial navega para `/login`, que carrega o componente

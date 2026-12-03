@@ -2,6 +2,7 @@ import {
   matAccountBalanceWalletRound,
   matAddRound,
   matArrowForwardRound,
+  matAttachMoneyRound,
   matBlockRound,
   matCakeRound,
   matCelebrationRound,
@@ -20,6 +21,7 @@ import {
   matReceiptLongRound,
   matSearchOffRound,
   matSearchRound,
+  matShoppingCartRound,
   matWarningRound,
 } from '@ng-icons/material-symbols/round';
 
@@ -31,6 +33,7 @@ export const ICONS = {
   matAccountBalanceWalletRound,
   matAddRound,
   matArrowForwardRound,
+  matAttachMoneyRound,
   matBlockRound,
   matCakeRound,
   matCelebrationRound,
@@ -49,5 +52,6 @@ export const ICONS = {
   matReceiptLongRound,
   matSearchOffRound,
   matSearchRound,
+  matShoppingCartRound,
   matWarningRound,
 };

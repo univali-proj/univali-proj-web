@@ -55,4 +55,26 @@ export const routes: Routes = [
       },
     ],
   },
+  {
+    path: 'user',
+    loadComponent: () => import('./user/user-layout').then((module) => module.UserLayout),
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'products' },
+      {
+        path: 'cart',
+        loadComponent: () => import('./user/cart').then((module) => module.Cart),
+        title: 'Carrinho | Confitto',
+      },
+      {
+        path: 'orders',
+        loadComponent: () => import('./user/orders').then((module) => module.UserOrders),
+        title: 'Pedidos | Confitto',
+      },
+      {
+        path: 'products',
+        loadComponent: () => import('./user/products').then((module) => module.UserProducts),
+        title: 'Faça um pedido | Confitto',
+      },
+    ],
+  },
 ];
