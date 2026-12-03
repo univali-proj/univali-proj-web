@@ -1,4 +1,5 @@
 import {
+  matAccountBalanceWalletRound,
   matAddRound,
   matArrowForwardRound,
   matBlockRound,
@@ -10,6 +11,7 @@ import {
   matKeyboardArrowDownRound,
   matCloseRound,
   matCookieRound,
+  matCurrencyExchangeRound,
   matDashboardRound,
   matEditRound,
   matErrorRound,
@@ -25,6 +27,7 @@ import {
     possa carregar em app.config.ts
 */
 export const ICONS = {
+  matAccountBalanceWalletRound,
   matAddRound,
   matArrowForwardRound,
   matBlockRound,
@@ -36,6 +39,7 @@ export const ICONS = {
   matKeyboardArrowDownRound,
   matCloseRound,
   matCookieRound,
+  matCurrencyExchangeRound,
   matDashboardRound,
   matEditRound,
   matErrorRound,

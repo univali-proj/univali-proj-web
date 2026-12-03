@@ -1,0 +1,106 @@
+<app-content-header title="Financeiro" subtitle="Registros de pagamentos e reembolsos." />
+
+<section class="orders-card" aria-label="Registros financeiros">
+  <div class="table-wrap">
+    <table aria-label="Registros financeiros">
+      <thead>
+        <tr>
+          <th scope="col">Registro</th>
+          <th scope="col">Preço</th>
+          <th scope="col">Refund</th>
+          <th scope="col" class="actions-heading">Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (loading()) {
+        <tr><td class="table-message" colspan="4"><app-spinner [diameter]="18" /> Carregando registros...</td></tr>
+        } @else if (error()) {
+        <tr>
+          <td class="table-message" colspan="4">
+            <span role="alert">{{ error() }}</span>
+            <button class="retry-button" type="button" (click)="retry()">Tentar novamente</button>
+          </td>
+        </tr>
+        } @else if (records().length === 0) {
+        <tr><td class="table-message" colspan="4">Nenhum registro financeiro encontrado.</td></tr>
+        } @else {
+        @for (record of records(); track record.id) {
+        <tr>
+          <td>{{ record.id }}</td>
+          <td>{{ formatReais(record.amount) }}</td>
+          <td>
+            <span class="status" [class.status-cancelled]="record.refund" [class.status-waiting]="!record.refund">
+              {{ record.refund ? 'Sim' : 'Não' }}
+            </span>
+          </td>
+          <td>
+            <div class="row-actions">
+              <button class="icon-button" type="button" [disabled]="record.refund || record.amount === zero"
+                [attr.aria-label]="'Registrar reembolso do registro ' + record.id"
+                title="Registrar reembolso" (click)="openRefund(record)">
+                <ng-icon name="matCurrencyExchangeRound" aria-hidden="true" />
+              </button>
+            </div>
+          </td>
+        </tr>
+        }
+        }
+      </tbody>
+    </table>
+  </div>
+  <div class="pagination" aria-label="Paginação de registros financeiros">
+    <span>{{ total() }} {{ total() === one ? 'registro' : 'registros' }}</span>
+    <div class="pagination-controls">
+      <button class="icon-button" type="button" aria-label="Página anterior" title="Página anterior"
+        [disabled]="loading() || page() <= 1" (click)="load(page() - 1)">
+        <ng-icon name="matChevronLeftRound" aria-hidden="true" />
+      </button>
+      <span>Página {{ page() }} de {{ totalPages() }}</span>
+      <button class="icon-button" type="button" aria-label="Próxima página" title="Próxima página"
+        [disabled]="loading() || page() >= totalPages()" (click)="load(page() + 1)">
+        <ng-icon name="matChevronRightRound" aria-hidden="true" />
+      </button>
+    </div>
+  </div>
+</section>
+
+<dialog #dialog class="confirm-dialog" aria-labelledby="refund-title" (cancel)="onCancel($event)">
+  @if (selected(); as record) {
+  <h2 id="refund-title">Registrar reembolso</h2>
+  <p>Este registro não transfere dinheiro. Registre apenas um reembolso já realizado fora do sistema.</p>
+  <p>O pedido deve estar cancelado. É permitido apenas um registro de reembolso por pedido, mesmo que parcial.</p>
+  <form (submit)="$event.preventDefault(); save()" novalidate>
+    <div class="field-group">
+      <label class="field-label" for="refund-amount">Valor reembolsado</label>
+      <div class="price-field">
+        <span class="price-prefix" aria-hidden="true">R$</span>
+        <input id="refund-amount" class="field" type="text" inputmode="decimal" autocomplete="off"
+          maxlength="32" [formControl]="amount" [readonly]="saving() || uncertain()"
+          [attr.aria-invalid]="amountError() ? 'true' : null"
+          aria-describedby="refund-amount-hint refund-amount-error" />
+      </div>
+      <p id="refund-amount-hint" class="field-hint">Valor em reais. Pagamento original: {{ formatReais(record.amount) }}.</p>
+      <p id="refund-amount-error" class="field-error" aria-live="polite">{{ amountError() }}</p>
+    </div>
+    @if (saveError()) {
+    <div class="action-error" role="alert">
+      <p>{{ saveError() }}</p>
+      @if (uncertain()) {
+      <p>Confira os registros e os logs antes de tentar novamente. Não repita o pagamento externo.</p>
+      <button class="retry-button" type="button" (click)="refreshAfterFailure()">Atualizar registros</button>
+      }
+    </div>
+    }
+    <div class="dialog-actions">
+      <button class="btn-secondary" type="button" [disabled]="saving()" (click)="closeRefund()">Voltar</button>
+      <button class="btn-danger" type="submit" [disabled]="saving() || uncertain()">
+        @if (saving()) {
+        <app-spinner [diameter]="18" /> Salvando...
+        } @else {
+        Registrar reembolso
+        }
+      </button>
+    </div>
+  </form>
+  }
+</dialog>

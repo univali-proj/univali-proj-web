@@ -33,6 +33,7 @@ export class AdminSidebar {
       links: [
         { label: 'Dashboard', route: '/admin/dashboard', icon: 'matDashboardRound', badge: false },
         { label: 'Pedidos', route: '/admin/orders', icon: 'matReceiptLongRound', badge: true, badgeLabel: this.ordersCount.count },
+        { label: 'Financeiro', route: '/admin/finance', icon: 'matAccountBalanceWalletRound', badge: false },
       ],
     },
     {

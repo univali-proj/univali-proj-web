@@ -34,6 +34,11 @@ export const routes: Routes = [
         title: 'Pedidos | Confitto',
       },
       {
+        path: 'finance',
+        loadComponent: () => import('./admin/finance').then((module) => module.Finance),
+        title: 'Financeiro | Confitto',
+      },
+      {
         path: 'cakes',
         loadComponent: () => import('./admin/cakes').then((module) => module.Cakes),
         title: 'Bolos | Confitto',

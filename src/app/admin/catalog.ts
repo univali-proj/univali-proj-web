@@ -4,6 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { NgIcon } from '@ng-icons/core';
 import { ApiService } from '../core/http/api.service';
+import { parseReais } from '../shared/currency';
 import { ContentHeader } from '../shared/ui/content-header/content-header';
 import { Spinner } from '../shared/ui/spinner/spinner';
 import { ToastService } from '../shared/ui/toast/toast.service';
@@ -69,19 +70,8 @@ function isCatalogPage(value: unknown): value is CatalogPage {
 }
 
 function parsePrice(value: string): number | null {
-  const input = value.trim();
-  let normalized = input;
-  if (/^\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?$/.test(input)) {
-    normalized = input.replace(/\./g, '').replace(',', '.');
-  } else if (/^\d+(?:[,.]\d{1,2})?$/.test(input)) {
-    normalized = input.replace(',', '.');
-  } else {
-    return null;
-  }
-
-  const [whole, fraction = ''] = normalized.split('.');
-  const cents = Number(whole) * 100 + Number(fraction.padEnd(2, '0'));
-  return Number.isSafeInteger(cents) && cents <= 2147483647 ? cents : null;
+  const cents = parseReais(value);
+  return cents !== null && cents <= 2147483647n ? Number(cents) : null;
 }
 
 function createTableState(): TableState {
