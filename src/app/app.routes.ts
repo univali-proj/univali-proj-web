@@ -18,8 +18,29 @@ export const routes: Routes = [
     title: 'Entrar | Confitto',
   },
   {
-    path: 'admin/dashboard',
-    loadComponent: () => import('./admin/dashboard').then((module) => module.Dashboard),
-    title: 'Painel administrativo | Confitto',
+    path: 'admin',
+    loadComponent: () => import('./admin/admin-layout').then((module) => module.AdminLayout),
+    children: [
+      {
+        path: 'dashboard',
+        loadComponent: () => import('./admin/dashboard').then((module) => module.Dashboard),
+        title: 'Painel administrativo | Confitto',
+      },
+      {
+        path: 'cakes',
+        loadComponent: () => import('./admin/cakes').then((module) => module.Cakes),
+        title: 'Bolos | Confitto',
+      },
+      {
+        path: 'decorations',
+        loadComponent: () => import('./admin/decorations').then((module) => module.Decorations),
+        title: 'Decorações | Confitto',
+      },
+      {
+        path: 'accompaniments',
+        loadComponent: () => import('./admin/accompaniments').then((module) => module.Accompaniments),
+        title: 'Acompanhamentos | Confitto',
+      },
+    ],
   },
 ];

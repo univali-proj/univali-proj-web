@@ -1,7 +1,10 @@
 import {
   matAddRound,
   matArrowForwardRound,
+  matCakeRound,
+  matCelebrationRound,
   matCloseRound,
+  matCookieRound,
   matDashboardRound,
   matMenuRound,
   matSearchOffRound,
@@ -14,7 +17,10 @@ import {
 export const ICONS = {
   matAddRound,
   matArrowForwardRound,
+  matCakeRound,
+  matCelebrationRound,
   matCloseRound,
+  matCookieRound,
   matDashboardRound,
   matMenuRound,
   matSearchOffRound,

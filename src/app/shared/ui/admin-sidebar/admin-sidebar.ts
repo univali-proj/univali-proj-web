@@ -16,5 +16,13 @@ export class AdminSidebar {
         { label: 'Dashboard', route: '/admin/dashboard', icon: 'matDashboardRound' },
       ],
     },
+    {
+      label: 'Produtos',
+      links: [
+        { label: 'Bolos', route: '/admin/cakes', icon: 'matCakeRound' },
+        { label: 'Decorações', route: '/admin/decorations', icon: 'matCelebrationRound' },
+        { label: 'Acompanhamentos', route: '/admin/accompaniments', icon: 'matCookieRound' },
+      ],
+    },
   ];
 }
