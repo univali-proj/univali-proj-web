@@ -3,11 +3,14 @@ import {
   matArrowForwardRound,
   matCakeRound,
   matCelebrationRound,
+  matCheckCircleRound,
   matCloseRound,
   matCookieRound,
   matDashboardRound,
+  matErrorRound,
   matMenuRound,
   matSearchOffRound,
+  matWarningRound,
 } from '@ng-icons/material-symbols/round';
 
 /*
@@ -19,9 +22,12 @@ export const ICONS = {
   matArrowForwardRound,
   matCakeRound,
   matCelebrationRound,
+  matCheckCircleRound,
   matCloseRound,
   matCookieRound,
   matDashboardRound,
+  matErrorRound,
   matMenuRound,
   matSearchOffRound,
+  matWarningRound,
 };

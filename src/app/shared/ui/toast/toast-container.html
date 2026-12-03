@@ -1,0 +1,8 @@
+<div class="toast-container" aria-live="polite" aria-relevant="additions">
+  @for (item of toast.toasts(); track item.id) {
+  <div class="toast">
+    <ng-icon class="toast-icon" [class]="item.type" [name]="types[item.type].icon" aria-hidden="true" />
+    <span><span class="sr-only">{{ types[item.type].label }}: </span>{{ item.message }}</span>
+  </div>
+  }
+</div>
