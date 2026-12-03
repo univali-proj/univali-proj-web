@@ -44,6 +44,12 @@ export class AdminSidebar {
         { label: 'Acompanhamentos', route: '/admin/accompaniments', icon: 'matCookieRound', badge: false },
       ],
     },
+    {
+      label: 'Usuário',
+      links: [
+        { label: 'Principal', route: '/user/cart', icon: 'matHomeRound', badge: false },
+      ],
+    },
   ];
 
   constructor() {

@@ -132,12 +132,29 @@ Os filtros aceitam o código UUID completo e datas de pagamento em UTC, com limi
 O botão **Download** baixa um relatório em PDF com os registros de todas as páginas que
 correspondem aos filtros aplicados.
 
+### Área do cliente
+
+Os botões **Ver produtos** da página inicial levam à área do cliente em `/user/products`.
+As páginas exigem autenticação. Em `/user/products`, os tamanhos ativos são exibidos com
+seus preços; tamanhos sem preço também aparecem. Em `/user/cart`, pedidos ativos não pagos
+e não cancelados aparecem em cartões. Em `/user/orders`, pedidos ativos pagos ou cancelados
+aparecem em uma tabela de consulta. A paginação de carrinho e pedidos corresponde a todos
+os pedidos ativos da API, portanto uma página pode não conter itens da categoria escolhida.
+O pedido é montado por etapas e o rascunho fica na sessão do navegador. Ao confirmar,
+ele é criado no servidor e o cliente pode iniciar o pagamento ou deixá-lo para depois.
+O botão **Pagamento** no carrinho também cria ou recupera a sessão de pagamento. O retorno
+da Stripe não confirma o pagamento: o estado é consultado novamente no carrinho.
+O cancelamento pelo carrinho ainda não está disponível. O acesso a `/user` direciona para produtos.
+Administradores também podem acessar o dashboard pela sidebar da área do cliente e
+voltar ao carrinho pela seção **Usuário** da sidebar administrativa.
+
 ### Acesso à conta
 
 O link **Login** da página inicial navega para `/login`, que carrega o componente
 `Login`, em `src/app/login/login.ts`. A tela é independente da landing page, sem seu
 cabeçalho de navegação, e oferece o botão **Voltar à página inicial**.
-O login, o cadastro e as ações da sessão ficam nessa tela; a opção **Registre-se**
+Após o login, o usuário é direcionado ao carrinho, ou à rota anterior quando houver uma.
+O login e o cadastro ficam nessa tela; a opção **Registre-se**
 aparece abaixo do formulário.
 
 A paleta fica em `tailwind.config.js`, carregada pelo CSS global com `@config`.

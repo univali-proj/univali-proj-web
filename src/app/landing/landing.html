@@ -15,7 +15,7 @@
       @for (item of navigation; track item.id) {
       <a [href]="'#' + item.id" (click)="closeMenu()">{{ item.label }}</a>
       }
-      <a routerLink="/login" (click)="closeMenu()">Login</a>
+      <a routerLink="/login" [queryParams]="{ returnUrl: '/user/cart' }" (click)="closeMenu()">Login</a>
     </nav>
     @if (auth.isAdmin()) {
     <a class="inline-flex min-h-12 min-w-12 items-center justify-center rounded-md hover:bg-secondary-100"

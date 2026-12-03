@@ -1,0 +1,51 @@
+<app-page-header title="Carrinho" description="Confira os itens do seu carrinho." />
+
+<section aria-label="Itens do carrinho">
+  @if (orders.loading()) {
+  <p class="message" role="status"><app-spinner [diameter]="18" /> Carregando carrinho...</p>
+  } @else if (orders.error()) {
+  <div class="message" role="alert">
+    {{ orders.error() }}
+    <button class="retry-button" type="button" (click)="orders.retry()">Tentar novamente</button>
+  </div>
+  } @else if (items().length === 0) {
+  <p class="message">{{ orders.total() ? 'Nenhum item do carrinho nesta página.' : 'Seu carrinho está vazio.' }}</p>
+  } @else {
+  <div class="card-grid">
+    @for (order of items(); track order.id) {
+    <article class="card">
+      <div class="card-heading">
+        <h2>{{ order.cake_size.name }}</h2>
+        <span class="status status-waiting">Aguardando pagamento</span>
+      </div>
+      <dl class="card-details">
+        <div><dt>Sabor</dt><dd>{{ order.cake_flavor.name }}</dd></div>
+        <div><dt>Decoração</dt><dd>{{ order.cake_decoration?.name ?? 'Nenhuma' }}</dd></div>
+        <div>
+          <dt>Acompanhamento</dt>
+          <dd>{{ order.accompaniment?.name ?? 'Nenhum' }}@if (order.accompaniment && order.accompaniment_quantity) { ({{ order.accompaniment_quantity }}) }</dd>
+        </div>
+        <div><dt>Entrega</dt><dd>{{ order.delivery ? 'Entrega' : 'Retirada na loja' }}</dd></div>
+        @if (order.delivery) {
+        <div><dt>Endereço</dt><dd>{{ order.address ?? 'Não informado' }}</dd></div>
+        }
+      </dl>
+      @if (failedPaymentId() === order.id) {
+      <p class="payment-error" role="alert">{{ paymentError() }}</p>
+      }
+      <div class="card-actions">
+        <button class="btn-primary" type="button" [disabled]="payingId() !== null" (click)="pay(order.id)">
+          @if (payingId() === order.id) { <app-spinner [diameter]="18" /> Aguarde... } @else { Pagamento }
+        </button>
+        <button class="btn-danger" type="button" disabled title="Disponível em breve">Cancelar</button>
+      </div>
+      <p class="action-hint">Cancelamento disponível em breve.</p>
+    </article>
+    }
+  </div>
+  }
+  @if (!orders.error() && orders.total() > 0) {
+  <app-user-pagination [page]="orders.page()" [totalPages]="orders.totalPages()" [disabled]="orders.loading()"
+    description="Paginação de todos os pedidos ativos" (changePage)="orders.load($event)" />
+  }
+</section>

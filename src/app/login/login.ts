@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../core/auth/auth.service';
+import { ToastService } from '../shared/ui/toast/toast.service';
 
 @Component({
   selector: 'app-login',
@@ -10,7 +11,8 @@ import { AuthService } from '../core/auth/auth.service';
   styleUrl: './login.css',
 })
 export class Login {
-  protected readonly auth = inject(AuthService);
+  private readonly auth = inject(AuthService);
+  private readonly toast = inject(ToastService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly nameField = viewChild<ElementRef<HTMLInputElement>>('nameField');
@@ -103,17 +105,26 @@ export class Login {
     if (this.authMode() === 'login') {
       this.auth.login({ email, password }).subscribe({
         next: (response) => {
-          this.authSubmitting.set(false);
           this.password.set('');
-          this.authSuccess.set('Login realizado com sucesso.');
           if (!response.user) {
             this.auth.fetchCurrentUser().subscribe({
-              next: () => this.returnAfterLogin(),
+              next: () => {
+                this.authSubmitting.set(false);
+                this.returnAfterLogin();
+              },
               error: (error: unknown) => {
-                this.authError.set(this.extractAuthError(error, 'Não foi possível carregar os dados da sua conta.'));
+                this.authSubmitting.set(false);
+                const message = this.extractAuthError(error, 'Não foi possível carregar os dados da sua conta.');
+                if (this.auth.isAuthenticated()) {
+                  this.toast.error(message);
+                  this.returnAfterLogin();
+                } else {
+                  this.authError.set(message);
+                }
               },
             });
           } else {
+            this.authSubmitting.set(false);
             this.returnAfterLogin();
           }
         },
@@ -139,27 +150,6 @@ export class Login {
     });
   }
 
-  protected verifySession(): void {
-    if (this.authSubmitting()) {
-      return;
-    }
-
-    this.authError.set('');
-    this.authSuccess.set('');
-    this.authSubmitting.set(true);
-
-    this.auth.fetchCurrentUser().subscribe({
-      next: (user) => {
-        this.authSubmitting.set(false);
-        this.authSuccess.set(`Sessão válida para ${user.name} (${user.email}).`);
-      },
-      error: (error: unknown) => {
-        this.authSubmitting.set(false);
-        this.authError.set(this.extractAuthError(error, 'Sessão inválida ou expirada.'));
-      },
-    });
-  }
-
   private isValidEmail(value: string): boolean {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
   }
@@ -171,14 +161,9 @@ export class Login {
       returnUrl !== '/login' && !returnUrl.startsWith('/login?') && !returnUrl.startsWith('/login#')
     ) {
       void this.router.navigateByUrl(returnUrl);
+    } else {
+      void this.router.navigateByUrl('/user/cart');
     }
-  }
-
-  protected logout(): void {
-    this.auth.logout();
-    this.password.set('');
-    this.authError.set('');
-    this.authSuccess.set('');
   }
 
   private extractAuthError(error: unknown, fallback: string): string {

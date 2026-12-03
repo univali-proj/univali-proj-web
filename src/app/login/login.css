@@ -58,11 +58,6 @@ h1 {
   background: theme('colors.secondary.600');
 }
 
-.login-status {
-  line-height: 1.6;
-  overflow-wrap: anywhere;
-}
-
 .login-feedback {
   color: theme('colors.ink.DEFAULT');
   font-weight: 600;
@@ -70,12 +65,6 @@ h1 {
 
 .login-panel .field-error:empty {
   display: none;
-}
-
-.login-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
 }
 
 .login-panel .btn-primary {
@@ -119,7 +108,4 @@ h1 {
     padding: 1.75rem 1.5rem;
   }
 
-  .login-actions {
-    display: grid;
-  }
 }

@@ -1,6 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { Component, ElementRef, HostListener, inject, signal, viewChild } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { NgIcon } from '@ng-icons/core';
 import { environment } from '../../env/environment.local';
 import { AuthService } from '../core/auth/auth.service';
@@ -14,6 +14,7 @@ import { AuthService } from '../core/auth/auth.service';
 export class Landing {
   protected readonly document = inject(DOCUMENT);
   protected readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
   private readonly header = viewChild<ElementRef<HTMLElement>>('header');
   private readonly menuButton = viewChild<ElementRef<HTMLButtonElement>>('menuButton');
   private readonly contactField = viewChild<ElementRef<HTMLTextAreaElement>>('contactField');
@@ -87,7 +88,9 @@ export class Landing {
     }
   }
 
-  protected openProducts(): void { }
+  protected openProducts(): void {
+    void this.router.navigate(['/user/products']);
+  }
 
   protected updateContactMessage(message: string): void {
     this.contactMessage.set(message);

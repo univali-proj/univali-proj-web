@@ -26,7 +26,7 @@
       <ng-icon name="matArrowForwardRound" aria-hidden="true" />
     </a>
     }
-    <a routerLink="/login" (click)="closeMenu()">
+    <a routerLink="/login" [queryParams]="{ returnUrl: '/user/cart' }" (click)="closeMenu()">
       Login
       <ng-icon name="matArrowForwardRound" aria-hidden="true" />
     </a>
