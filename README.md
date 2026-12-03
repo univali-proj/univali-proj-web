@@ -103,6 +103,13 @@ o chamador controla `next`, `error` e os operadores RxJS.
 
 ## Documentação
 
+### Administração de bolos
+
+Em `/admin/cakes`, sabores e tamanhos são exibidos em tabelas com paginação independente.
+O formulário de tamanho recebe valores em reais; a API recebe os preços em centavos.
+Sabores não possuem preço. Erros de criação ou alteração não são repetidos automaticamente:
+confira o catálogo e os registros antes de tentar novamente.
+
 ### Acesso à conta
 
 O link **Login** da página inicial navega para `/login`, que carrega o componente
