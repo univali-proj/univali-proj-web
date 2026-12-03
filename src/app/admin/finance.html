@@ -1,18 +1,41 @@
 <app-content-header title="Financeiro" subtitle="Registros de pagamentos e reembolsos." />
 
+<section class="filter-card" aria-label="Filtro de registros financeiros" [formGroup]="filters">
+  <div class="filter-field">
+    <ng-icon name="matSearchRound" aria-hidden="true" />
+    <input class="field" type="search" formControlName="filter" placeholder="Filtrar por código"
+      aria-label="Filtrar por código" autocomplete="off" />
+    @if (loading() || filterPending()) {
+    <app-spinner [diameter]="18" />
+    }
+  </div>
+  <div class="date-filter">
+    <label class="field-label" for="finance-from">De</label>
+    <input id="finance-from" class="field" type="date" formControlName="from" />
+  </div>
+  <div class="date-filter">
+    <label class="field-label" for="finance-to">Até</label>
+    <input id="finance-to" class="field" type="date" formControlName="to" />
+  </div>
+  <button class="btn-secondary" type="button" [disabled]="loading() || filterPending()" (click)="load(page())">
+    Atualizar registros
+  </button>
+  <p class="filter-hint">Datas de pagamento em UTC, incluindo os dias selecionados.</p>
+</section>
+
 <section class="orders-card" aria-label="Registros financeiros">
   <div class="table-wrap">
     <table aria-label="Registros financeiros">
       <thead>
         <tr>
-          <th scope="col">Registro</th>
+          <th scope="col">Código</th>
           <th scope="col">Preço</th>
           <th scope="col">Refund</th>
           <th scope="col" class="actions-heading">Ações</th>
         </tr>
       </thead>
       <tbody>
-        @if (loading()) {
+        @if (loading() || filterPending()) {
         <tr><td class="table-message" colspan="4"><app-spinner [diameter]="18" /> Carregando registros...</td></tr>
         } @else if (error()) {
         <tr>
@@ -26,7 +49,7 @@
         } @else {
         @for (record of records(); track record.id) {
         <tr>
-          <td>{{ record.id }}</td>
+          <td class="order-code">{{ record.checkoutOrderUuid }}</td>
           <td>{{ formatReais(record.amount) }}</td>
           <td>
             <span class="status" [class.status-cancelled]="record.refund" [class.status-waiting]="!record.refund">
@@ -36,7 +59,7 @@
           <td>
             <div class="row-actions">
               <button class="icon-button" type="button" [disabled]="record.refund || record.amount === zero"
-                [attr.aria-label]="'Registrar reembolso do registro ' + record.id"
+                [attr.aria-label]="'Registrar reembolso do pedido ' + record.checkoutOrderUuid"
                 title="Registrar reembolso" (click)="openRefund(record)">
                 <ng-icon name="matCurrencyExchangeRound" aria-hidden="true" />
               </button>
@@ -52,12 +75,12 @@
     <span>{{ total() }} {{ total() === one ? 'registro' : 'registros' }}</span>
     <div class="pagination-controls">
       <button class="icon-button" type="button" aria-label="Página anterior" title="Página anterior"
-        [disabled]="loading() || page() <= 1" (click)="load(page() - 1)">
+        [disabled]="loading() || filterPending() || page() <= 1" (click)="load(page() - 1)">
         <ng-icon name="matChevronLeftRound" aria-hidden="true" />
       </button>
       <span>Página {{ page() }} de {{ totalPages() }}</span>
       <button class="icon-button" type="button" aria-label="Próxima página" title="Próxima página"
-        [disabled]="loading() || page() >= totalPages()" (click)="load(page() + 1)">
+        [disabled]="loading() || filterPending() || page() >= totalPages()" (click)="load(page() + 1)">
         <ng-icon name="matChevronRightRound" aria-hidden="true" />
       </button>
     </div>

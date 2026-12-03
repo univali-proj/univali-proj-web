@@ -1,11 +1,26 @@
 @reference '../../styles.css';
 
 .orders-card {
-  margin-top: 2rem;
+  margin-top: 1.25rem;
 }
 
 table {
   min-width: 30rem;
+}
+
+.date-filter {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.filter-card {
+  align-items: end;
+}
+
+.filter-hint {
+  flex-basis: 100%;
+  color: theme('colors.ink.muted');
+  font-size: 0.75rem;
 }
 
 form {

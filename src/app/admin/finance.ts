@@ -1,9 +1,10 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { NgIcon } from '@ng-icons/core';
 import { parse } from 'lossless-json';
+import { EMPTY, Subject, catchError, debounceTime, switchMap, tap } from 'rxjs';
 import { ApiService } from '../core/http/api.service';
 import { formatReais, parseReais, priceInputValue } from '../shared/currency';
 import { ContentHeader } from '../shared/ui/content-header/content-header';
@@ -13,6 +14,7 @@ import { ToastService } from '../shared/ui/toast/toast.service';
 interface FinanceRecord {
   id: bigint;
   checkoutOrderId: bigint;
+  checkoutOrderUuid: string;
   amount: bigint;
   refund: boolean;
 }
@@ -22,6 +24,12 @@ interface FinancePage {
   total: bigint;
   page: number;
   pageSize: number;
+}
+
+interface FinanceFilters {
+  filter: string;
+  from: string;
+  to: string;
 }
 
 const MAX_AMOUNT = 9223372036854775807n;
@@ -56,16 +64,18 @@ function readRecord(value: unknown): FinanceRecord | null {
   }
   const id = integer(value['id']);
   const checkoutOrderId = integer(value['checkout_order_id']);
+  const checkoutOrderUuid = value['checkout_order_uuid'];
   const amount = integer(value['amount']);
   const refund = value['refund'];
   if (
     id === null || id < 1n || checkoutOrderId === null || checkoutOrderId < 1n ||
+    typeof checkoutOrderUuid !== 'string' || !checkoutOrderUuid.trim() ||
     amount === null || amount < 0n || amount > MAX_AMOUNT || typeof refund !== 'boolean' ||
     (refund && amount === 0n)
   ) {
     return null;
   }
-  return { id, checkoutOrderId, amount, refund };
+  return { id, checkoutOrderId, checkoutOrderUuid, amount, refund };
 }
 
 function readPage(value: unknown): FinancePage | null {
@@ -103,7 +113,14 @@ export class Finance {
   private readonly toast = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+  private readonly requests = new Subject<{ page: number; filters: FinanceFilters }>();
 
+  protected readonly filters = new FormGroup({
+    filter: new FormControl('', { nonNullable: true }),
+    from: new FormControl('', { nonNullable: true }),
+    to: new FormControl('', { nonNullable: true }),
+  });
+  protected readonly filterPending = signal(false);
   protected readonly records = signal<FinanceRecord[]>([]);
   protected readonly zero = 0n;
   protected readonly one = 1n;
@@ -120,43 +137,67 @@ export class Finance {
   protected readonly saving = signal(false);
   protected readonly formatReais = formatReais;
   private requestedPage = 1;
+  private appliedFilters: FinanceFilters = { filter: '', from: '', to: '' };
 
   constructor() {
+    this.requests.pipe(
+      switchMap(({ page, filters }) => {
+        const params: Record<string, string | number> = { page, page_size: this.pageSize() };
+        if (filters.filter) {
+          params['filter'] = filters.filter;
+        }
+        if (filters.from) {
+          params['from'] = filters.from;
+        }
+        if (filters.to) {
+          params['to'] = filters.to;
+        }
+        return this.api.getText('/admin/finance-records', { params }).pipe(
+          catchError((error: unknown) => {
+            this.loading.set(false);
+            this.error.set(this.errorMessage(error, 'Não foi possível carregar os registros financeiros.'));
+            return EMPTY;
+          }),
+        );
+      }),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe((text) => {
+      this.loading.set(false);
+      const response = readPage(parseJson(text));
+      if (!response || response.page !== this.requestedPage) {
+        this.error.set('Não foi possível interpretar os registros recebidos.');
+        return;
+      }
+      const pages = (response.total + BigInt(response.pageSize) - 1n) / BigInt(response.pageSize);
+      const lastPage = Number(pages > 1000000n ? 1000000n : (pages > 0n ? pages : 1n));
+      if (response.page > lastPage) {
+        this.load(lastPage);
+        return;
+      }
+      this.records.set(response.items);
+      this.total.set(response.total);
+      this.page.set(response.page);
+      this.pageSize.set(response.pageSize);
+    });
+
+    this.filters.valueChanges.pipe(
+      tap(() => this.filterPending.set(true)),
+      debounceTime(1000),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe(() => {
+      const { filter, from, to } = this.filters.getRawValue();
+      this.filterPending.set(false);
+      this.appliedFilters = { filter: filter.trim(), from, to };
+      this.load(1);
+    });
     this.load(1);
   }
 
   protected load(page: number): void {
-    if (this.loading()) {
-      return;
-    }
     this.requestedPage = page;
     this.loading.set(true);
     this.error.set('');
-    this.api.getText('/admin/finance-records', { params: { page, page_size: this.pageSize() } })
-      .pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-        next: (text) => {
-          this.loading.set(false);
-          const response = readPage(parseJson(text));
-          if (!response || response.page !== page) {
-            this.error.set('Não foi possível interpretar os registros recebidos.');
-            return;
-          }
-          const pages = (response.total + BigInt(response.pageSize) - 1n) / BigInt(response.pageSize);
-          const lastPage = Number(pages > 1000000n ? 1000000n : (pages > 0n ? pages : 1n));
-          if (page > lastPage) {
-            this.load(lastPage);
-            return;
-          }
-          this.records.set(response.items);
-          this.total.set(response.total);
-          this.page.set(response.page);
-          this.pageSize.set(response.pageSize);
-        },
-        error: (error: unknown) => {
-          this.loading.set(false);
-          this.error.set(this.errorMessage(error, 'Não foi possível carregar os registros financeiros.'));
-        },
-      });
+    this.requests.next({ page, filters: this.appliedFilters });
   }
 
   protected retry(): void {
@@ -210,6 +251,7 @@ export class Finance {
         const response = readRecord(parseJson(text));
         if (
           !response || !response.refund || response.checkoutOrderId !== record.checkoutOrderId ||
+          response.checkoutOrderUuid !== record.checkoutOrderUuid ||
           response.id === record.id || response.amount !== amount
         ) {
           this.uncertain.set(true);
