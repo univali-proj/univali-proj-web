@@ -37,13 +37,19 @@ export class ToastService {
     this.show('error', message);
   }
 
+  dismiss(id: number): void {
+    const timer = this.timers.get(id);
+    if (timer !== undefined) {
+      clearTimeout(timer);
+      this.timers.delete(id);
+    }
+    this.toastState.update((toasts) => toasts.filter((toast) => toast.id !== id));
+  }
+
   private show(type: ToastType, message: string): void {
     const id = this.nextId++;
     this.toastState.update((toasts) => [...toasts, { id, type, message }]);
-    const timer = setTimeout(() => {
-      this.toastState.update((toasts) => toasts.filter((toast) => toast.id !== id));
-      this.timers.delete(id);
-    }, 2000);
+    const timer = setTimeout(() => this.dismiss(id), 2000);
     this.timers.set(id, timer);
   }
 }
