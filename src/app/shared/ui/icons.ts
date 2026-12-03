@@ -7,6 +7,7 @@ import {
   matCheckCircleRound,
   matChevronLeftRound,
   matChevronRightRound,
+  matKeyboardArrowDownRound,
   matCloseRound,
   matCookieRound,
   matDashboardRound,
@@ -15,6 +16,7 @@ import {
   matMenuRound,
   matReceiptLongRound,
   matSearchOffRound,
+  matSearchRound,
   matWarningRound,
 } from '@ng-icons/material-symbols/round';
 
@@ -31,6 +33,7 @@ export const ICONS = {
   matCheckCircleRound,
   matChevronLeftRound,
   matChevronRightRound,
+  matKeyboardArrowDownRound,
   matCloseRound,
   matCookieRound,
   matDashboardRound,
@@ -39,5 +42,6 @@ export const ICONS = {
   matMenuRound,
   matReceiptLongRound,
   matSearchOffRound,
+  matSearchRound,
   matWarningRound,
 };

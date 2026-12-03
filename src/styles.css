@@ -30,7 +30,7 @@ body {
 }
 
 .btn-danger {
-  @apply btn;
+  @apply btn bg-danger text-white hover:bg-red-700;
 }
 
 a,

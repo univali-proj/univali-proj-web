@@ -114,6 +114,12 @@ Em `/admin/decorations`, decorações também são paginadas e seus preços são
 O cadastro fica no cabeçalho da página e as alterações usam o mesmo fluxo de bolos.
 Em `/admin/accompaniments`, o mesmo fluxo é usado para os acompanhamentos, com preço unitário em reais.
 
+### Pedidos administrativos
+
+Em `/admin/orders`, a lista paginada mostra pedidos pagos e ativos. O filtro aceita o código UUID completo.
+O cancelamento não faz reembolso nem remove o pedido ativo da lista; a conclusão o torna inativo.
+As datas são apresentadas no fuso horário do navegador.
+
 ### Acesso à conta
 
 O link **Login** da página inicial navega para `/login`, que carrega o componente

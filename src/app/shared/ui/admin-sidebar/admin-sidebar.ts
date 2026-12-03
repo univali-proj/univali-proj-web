@@ -1,12 +1,9 @@
-import { Component, inject, Signal, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Component, inject, Signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { NgIcon } from '@ng-icons/core';
-import { AuthService } from '../../../core/auth/auth.service';
-import { ApiService } from '../../../core/http/api.service';
+import { OrdersCountService } from '../../../admin/orders-count.service';
 import type { ICONS } from '../icons';
 import { Spinner } from '../spinner/spinner';
-import { ToastService } from '../toast/toast.service';
 
 interface SidebarLink {
   label: string;
@@ -28,17 +25,14 @@ interface SidebarSection {
   styleUrl: './admin-sidebar.css',
 })
 export class AdminSidebar {
-  private readonly api = inject(ApiService);
-  private readonly auth = inject(AuthService);
-  private readonly toast = inject(ToastService);
-  private readonly ordersCount = signal<number | 'Erro' | null>(null);
+  private readonly ordersCount = inject(OrdersCountService);
 
   protected readonly sections: SidebarSection[] = [
     {
       label: 'Principal',
       links: [
         { label: 'Dashboard', route: '/admin/dashboard', icon: 'matDashboardRound', badge: false },
-        { label: 'Pedidos', route: '/admin/orders', icon: 'matReceiptLongRound', badge: true, badgeLabel: this.ordersCount },
+        { label: 'Pedidos', route: '/admin/orders', icon: 'matReceiptLongRound', badge: true, badgeLabel: this.ordersCount.count },
       ],
     },
     {
@@ -52,28 +46,6 @@ export class AdminSidebar {
   ];
 
   constructor() {
-    this.api.get<unknown>('/admin/orders/count').pipe(takeUntilDestroyed()).subscribe({
-      next: (response) => {
-        if (
-          typeof response === 'object' && response !== null && 'count' in response &&
-          typeof response.count === 'number' && Number.isSafeInteger(response.count) && response.count >= 0
-        ) {
-          this.ordersCount.set(response.count);
-        } else {
-          this.showOrdersCountError();
-        }
-      },
-      error: (error: unknown) => {
-        if (!(error instanceof HttpErrorResponse && error.status === 401 && !this.auth.isAuthenticated())) {
-          this.showOrdersCountError();
-        }
-      },
-    });
-  }
-
-  private showOrdersCountError(): void {
-    this.ordersCount.set('Erro');
-    this.toast.error('Não foi possível carregar a quantidade de pedidos.');
+    this.ordersCount.refresh();
   }
 }
-import { HttpErrorResponse } from '@angular/common/http';

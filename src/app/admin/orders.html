@@ -1,0 +1,151 @@
+<app-content-header title="Pedidos" subtitle="Pedidos ativos e pagos dos clientes." />
+
+<section class="filter-card" aria-label="Filtro de pedidos">
+  <div class="filter-field">
+    <ng-icon name="matSearchRound" aria-hidden="true" />
+    <input class="field" type="search" [formControl]="filter" placeholder="Filtrar por código"
+      aria-label="Filtrar por código" autocomplete="off" />
+    @if (loading() || filterPending()) {
+    <app-spinner [diameter]="18" />
+    }
+  </div>
+  <button class="btn-secondary" type="button" [disabled]="loading() || filterPending()" (click)="refresh()">
+    Atualizar pedidos
+  </button>
+</section>
+
+<section class="orders-card" aria-label="Pedidos">
+  <div class="table-wrap">
+    <table aria-label="Pedidos ativos e pagos">
+      <thead>
+        <tr>
+          <th scope="col"><span class="sr-only">Detalhes</span></th>
+          <th scope="col">Código</th>
+          <th scope="col">E-mail</th>
+          <th scope="col">Pagamento</th>
+          <th scope="col">Status</th>
+          <th scope="col" class="actions-heading">Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (loading() || filterPending()) {
+        <tr><td class="table-message" colspan="6"><app-spinner [diameter]="18" /> Carregando pedidos...</td></tr>
+        } @else if (error()) {
+        <tr>
+          <td class="table-message" colspan="6">
+            <span role="alert">{{ error() }}</span>
+            <button class="retry-button" type="button" (click)="retry()">Tentar novamente</button>
+          </td>
+        </tr>
+        } @else if (items().length === 0) {
+        <tr>
+          <td class="table-message" colspan="6">
+            {{ total() > 0 ? 'Nenhum pedido nesta página.' : 'Nenhum pedido encontrado.' }}
+          </td>
+        </tr>
+        } @else {
+        @for (order of items(); track order.id) {
+        <tr class="order-row" (click)="toggle(order)">
+          <td class="expand-cell">
+            <button class="icon-button" type="button" [attr.aria-expanded]="expanded().has(order.id)"
+              [attr.aria-controls]="'order-details-' + order.id"
+              [attr.aria-label]="(expanded().has(order.id) ? 'Ocultar detalhes de ' : 'Mostrar detalhes de ') + (order.uuid || 'pedido sem código')"
+              (click)="$event.stopPropagation(); toggle(order)">
+              <ng-icon [name]="expanded().has(order.id) ? 'matKeyboardArrowDownRound' : 'matChevronRightRound'" aria-hidden="true" />
+            </button>
+          </td>
+          <td class="order-code">{{ order.uuid ?? 'Não informado' }}</td>
+          <td>{{ order.user.email }}</td>
+          <td>{{ order.paid_at ? (order.paid_at | date:'dd/MM/yyyy HH:mm') : 'Não informado' }}</td>
+          <td>
+            @if (order.cancelled_at) {
+            <span class="status status-cancelled">Cancelado ({{ order.cancelled_at | date:'dd/MM/yyyy HH:mm' }})</span>
+            } @else {
+            <span class="status status-waiting">Aguardando</span>
+            }
+          </td>
+          <td>
+            <div class="row-actions">
+              <button class="icon-button" type="button" title="Concluir pedido"
+                [attr.aria-label]="'Concluir pedido ' + (order.uuid || 'sem código')"
+                (click)="openAction($event, order, 'complete')">
+                <ng-icon name="matCheckCircleRound" aria-hidden="true" />
+              </button>
+              <button class="icon-button danger-action" type="button" [disabled]="!!order.cancelled_at"
+                title="Cancelar pedido" [attr.aria-label]="'Cancelar pedido ' + (order.uuid || 'sem código')"
+                (click)="openAction($event, order, 'cancel')">
+                <ng-icon name="matBlockRound" aria-hidden="true" />
+              </button>
+            </div>
+          </td>
+        </tr>
+        @if (expanded().has(order.id)) {
+        <tr class="details-row" [id]="'order-details-' + order.id">
+          <td colspan="6">
+            <div class="details">
+              <div><span>Cliente</span><strong>{{ order.user.name }}</strong></div>
+              <div><span>Tamanho do bolo</span><strong>{{ order.cake_size.name }}</strong></div>
+              <div><span>Sabor do bolo</span><strong>{{ order.cake_flavor.name }}</strong></div>
+              <div><span>Decoração</span><strong>{{ order.cake_decoration?.name ?? 'Nenhuma' }}</strong></div>
+              <div><span>Acompanhamento</span><strong>{{ order.accompaniment?.name ?? 'Nenhum' }}</strong></div>
+              @if (order.accompaniment) {
+              <div><span>Quantidade</span><strong>{{ order.accompaniment_quantity ?? 'Não informada' }}</strong></div>
+              }
+              <div><span>Entrega</span><strong>{{ order.delivery ? 'Entrega' : 'Retirada na loja' }}</strong></div>
+              @if (order.delivery) {
+              <div><span>Endereço</span><strong>{{ order.address ?? 'Não informado' }}</strong></div>
+              }
+            </div>
+          </td>
+        </tr>
+        }
+        }
+        }
+      </tbody>
+    </table>
+  </div>
+  <div class="pagination" aria-label="Paginação de pedidos">
+    <span>{{ total() }} {{ total() === 1 ? 'pedido' : 'pedidos' }}</span>
+    <div class="pagination-controls">
+      <button class="icon-button" type="button" aria-label="Página anterior" title="Página anterior"
+        [disabled]="loading() || filterPending() || page() <= 1" (click)="load(page() - 1)">
+        <ng-icon name="matChevronLeftRound" aria-hidden="true" />
+      </button>
+      <span>Página {{ page() }} de {{ totalPages() }}</span>
+      <button class="icon-button" type="button" aria-label="Próxima página" title="Próxima página"
+        [disabled]="loading() || filterPending() || page() >= totalPages()" (click)="load(page() + 1)">
+        <ng-icon name="matChevronRightRound" aria-hidden="true" />
+      </button>
+    </div>
+  </div>
+</section>
+
+<dialog #dialog class="confirm-dialog" aria-labelledby="confirm-title" (cancel)="onCancel($event)">
+  <h2 id="confirm-title">{{ action() === 'complete' ? 'Concluir pedido' : 'Cancelar pedido' }}</h2>
+  <p>
+    @if (action() === 'complete') {
+    O pedido será concluído e deixará de aparecer na lista de pedidos ativos.
+    } @else {
+    O pedido será marcado como cancelado e permanecerá na lista enquanto estiver ativo.
+    O cancelamento não realiza o reembolso.
+    }
+  </p>
+  <p>Esta ação é irreversível. Deseja continuar?</p>
+  @if (actionError()) {
+  <div class="action-error" role="alert">
+    <p>{{ actionError() }}</p>
+    <p>Confira os pedidos antes de tentar novamente.</p>
+    <button class="retry-button" type="button" (click)="refreshAfterFailure()">Atualizar pedidos</button>
+  </div>
+  }
+  <div class="dialog-actions">
+    <button class="btn-secondary" type="button" [disabled]="submitting()" (click)="closeAction()">Voltar</button>
+    <button class="btn-danger" type="button" [disabled]="submitting()" (click)="confirm()">
+      @if (submitting()) {
+      <app-spinner [diameter]="18" /> Aguarde...
+      } @else {
+      {{ action() === 'complete' ? 'Concluir pedido' : 'Cancelar pedido' }}
+      }
+    </button>
+  </div>
+</dialog>
