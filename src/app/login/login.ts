@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../core/auth/auth.service';
+import { isValidBrazilianPhone, normalizePhone } from '../shared/phone';
 import { ToastService } from '../shared/ui/toast/toast.service';
 
 @Component({
@@ -18,11 +19,14 @@ export class Login {
   private readonly nameField = viewChild<ElementRef<HTMLInputElement>>('nameField');
   private readonly emailField = viewChild<ElementRef<HTMLInputElement>>('emailField');
   private readonly passwordField = viewChild<ElementRef<HTMLInputElement>>('passwordField');
+  private readonly phoneField = viewChild<ElementRef<HTMLInputElement>>('phoneField');
 
   protected readonly authMode = signal<'login' | 'register'>('login');
   protected readonly name = signal('');
   protected readonly email = signal('');
   protected readonly password = signal('');
+  protected readonly phone = signal('');
+  protected readonly rememberMe = signal(false);
   protected readonly authError = signal('');
   protected readonly authSuccess = signal('');
   protected readonly authSubmitting = signal(false);
@@ -46,6 +50,17 @@ export class Login {
     if (value) {
       this.authError.set('');
     }
+  }
+
+  protected updatePhone(value: string): void {
+    this.phone.set(value);
+    if (value.trim()) {
+      this.authError.set('');
+    }
+  }
+
+  protected updateRememberMe(value: boolean): void {
+    this.rememberMe.set(value);
   }
 
   protected toggleAuthMode(): void {
@@ -94,6 +109,13 @@ export class Login {
       return;
     }
 
+    const phone = this.phone().trim();
+    if (this.authMode() === 'register' && phone && !isValidBrazilianPhone(phone)) {
+      this.authError.set('Informe um telefone válido com DDD, ou deixe o campo vazio.');
+      this.phoneField()?.nativeElement.focus();
+      return;
+    }
+
     if (this.authMode() === 'register' && password.length < 6) {
       this.authError.set('A senha deve ter pelo menos 6 caracteres.');
       this.passwordField()?.nativeElement.focus();
@@ -103,7 +125,7 @@ export class Login {
     this.authSubmitting.set(true);
 
     if (this.authMode() === 'login') {
-      this.auth.login({ email, password }).subscribe({
+      this.auth.login({ email, password, remember_me: this.rememberMe() }).subscribe({
         next: (response) => {
           this.password.set('');
           if (!response.user) {
@@ -136,18 +158,21 @@ export class Login {
       return;
     }
 
-    this.auth.register({ name, email, password }).subscribe({
-      next: () => {
-        this.authSubmitting.set(false);
-        this.password.set('');
-        this.authMode.set('login');
-        this.authSuccess.set('Conta criada com sucesso! Faça login para continuar.');
-      },
-      error: (error: unknown) => {
-        this.authSubmitting.set(false);
-        this.authError.set(this.extractAuthError(error, 'Não foi possível concluir o cadastro.'));
-      },
-    });
+    const normalizedPhone = phone ? normalizePhone(phone) : null;
+    this.auth
+      .register({ name, email, password, ...(normalizedPhone ? { phone: normalizedPhone } : {}) })
+      .subscribe({
+        next: () => {
+          this.authSubmitting.set(false);
+          this.password.set('');
+          this.authMode.set('login');
+          this.authSuccess.set('Conta criada com sucesso! Faça login para continuar.');
+        },
+        error: (error: unknown) => {
+          this.authSubmitting.set(false);
+          this.authError.set(this.extractAuthError(error, 'Não foi possível concluir o cadastro.'));
+        },
+      });
   }
 
   private isValidEmail(value: string): boolean {

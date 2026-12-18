@@ -45,7 +45,7 @@
         </tr>
         } @else {
         @for (order of items(); track order.id) {
-        <tr class="order-row" (click)="toggle(order)">
+        <tr class="order-row" [class.order-ready]="isReady(order)" (click)="toggle(order)">
           <td class="expand-cell">
             <button class="icon-button" type="button" [attr.aria-expanded]="expanded().has(order.id)"
               [attr.aria-controls]="'order-details-' + order.id"
@@ -60,12 +60,22 @@
           <td>
             @if (order.cancelled_at) {
             <span class="status status-cancelled">Cancelado ({{ order.cancelled_at | date:'dd/MM/yyyy HH:mm' }})</span>
+            } @else if (isReady(order)) {
+            <span class="status status-ready">Pronto</span>
             } @else {
             <span class="status status-waiting">Aguardando</span>
             }
           </td>
           <td>
             <div class="row-actions">
+              @if (whatsappContactLink(order); as whatsapp) {
+              <a class="icon-button contact-action" [href]="whatsapp" target="_blank" rel="noopener noreferrer"
+                title="Avisar no WhatsApp que o pedido está pronto"
+                [attr.aria-label]="'Avisar no WhatsApp sobre o pedido ' + (order.uuid || 'sem código')"
+                (click)="$event.stopPropagation()">
+                <ng-icon name="matCallRound" aria-hidden="true" />
+              </a>
+              }
               <button class="icon-button" type="button" title="Concluir pedido"
                 [attr.aria-label]="'Concluir pedido ' + (order.uuid || 'sem código')"
                 (click)="openAction($event, order, 'complete')">
@@ -84,6 +94,23 @@
           <td colspan="6">
             <div class="details">
               <div><span>Cliente</span><strong>{{ order.user.name }}</strong></div>
+              @if (contactPhone(order)) {
+              <div>
+                <span>Telefone de contato</span>
+                <strong>{{ contactPhoneLabel(order) }}</strong>
+                <span class="contact-links">
+                  @if (whatsappContactLink(order); as whatsapp) {
+                  <a [href]="whatsapp" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+                  }
+                  @if (telContactLink(order); as tel) {
+                  <a [href]="tel">Ligar</a>
+                  }
+                </span>
+              </div>
+              }
+              @if (order.ready_at) {
+              <div><span>Pronto desde</span><strong>{{ order.ready_at | date:'dd/MM/yyyy HH:mm' }}</strong></div>
+              }
               <div><span>Tamanho do bolo</span><strong>{{ order.cake_size.name }}</strong></div>
               <div><span>Sabor do bolo</span><strong>{{ order.cake_flavor.name }}</strong></div>
               <div><span>Decoração</span><strong>{{ order.cake_decoration?.name ?? 'Nenhuma' }}</strong></div>

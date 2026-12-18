@@ -14,6 +14,11 @@ export const routes: Routes = [
     title: 'Confitto',
   },
   {
+    path: 'home',
+    loadComponent: () => import('./home/home').then((module) => module.Home),
+    title: 'Início | Confitto',
+  },
+  {
     path: 'login',
     loadComponent: () => import('./login/login').then((module) => module.Login),
     title: 'Entrar | Confitto',

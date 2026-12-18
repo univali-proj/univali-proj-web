@@ -18,6 +18,8 @@ export interface CheckoutDraft {
   quantity: string;
   delivery: boolean;
   address: string;
+  /** Telefone de contato opcional do pedido (issue #18), como digitado. */
+  contactPhone: string;
   uncertain: boolean;
 }
 
@@ -25,7 +27,7 @@ function emptyDraft(): CheckoutDraft {
   return {
     step: 0, size: null, flavor: null, decoration: null, decorationSelected: false,
     accompaniment: null, accompanimentSelected: false, quantity: '1', delivery: false,
-    address: '', uncertain: false,
+    address: '', contactPhone: '', uncertain: false,
   };
 }
 
@@ -41,7 +43,9 @@ function isDraft(value: unknown): value is CheckoutDraft {
     isDraftItem(value['decoration']) && typeof value['decorationSelected'] === 'boolean' &&
     isDraftItem(value['accompaniment']) && typeof value['accompanimentSelected'] === 'boolean' &&
     typeof value['quantity'] === 'string' && typeof value['delivery'] === 'boolean' &&
-    typeof value['address'] === 'string' && typeof value['uncertain'] === 'boolean';
+    typeof value['address'] === 'string' && typeof value['uncertain'] === 'boolean' &&
+    // Rascunhos antigos (antes da issue #18) não têm contactPhone.
+    (value['contactPhone'] === undefined || typeof value['contactPhone'] === 'string');
 }
 
 @Injectable({ providedIn: 'root' })
@@ -65,7 +69,7 @@ export class CheckoutDraftService {
       if (raw) {
         const parsed: unknown = JSON.parse(raw);
         if (isDraft(parsed)) {
-          this.draftState.set(parsed);
+          this.draftState.set({ ...emptyDraft(), ...parsed });
         } else {
           this.warning.set('Não foi possível restaurar o rascunho anterior.');
         }

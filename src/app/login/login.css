@@ -109,3 +109,19 @@ h1 {
   }
 
 }
+
+.remember-me {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.remember-me input {
+  width: 1.125rem;
+  height: 1.125rem;
+  accent-color: theme('colors.brand.600');
+  cursor: pointer;
+}

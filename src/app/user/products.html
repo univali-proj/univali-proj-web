@@ -107,6 +107,13 @@
         [value]="draft().address" (input)="updateAddress(address.value)" required />
     </div>
     }
+    <div class="field-group">
+      <label class="field-label" for="contact-phone">Telefone de contato (opcional)</label>
+      <input #contactPhone id="contact-phone" class="field" type="tel" autocomplete="tel"
+        inputmode="tel" placeholder="(47) 99999-9999" [value]="draft().contactPhone"
+        (input)="updateContactPhone(contactPhone.value)" />
+      <p class="field-hint">Usado para avisar quando seu pedido estiver pronto.</p>
+    </div>
     @if (formError()) {
     <p class="form-error" role="alert">{{ formError() }}</p>
     }

@@ -6,6 +6,8 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { NgIcon } from '@ng-icons/core';
 import { EMPTY, Subject, catchError, debounceTime, switchMap, tap } from 'rxjs';
 import { ApiService } from '../core/http/api.service';
+import { EmailNotificationService } from '../core/notifications/email-notification.service';
+import { formatPhone, telLink, whatsappLink } from '../shared/phone';
 import { ContentHeader } from '../shared/ui/content-header/content-header';
 import { Spinner } from '../shared/ui/spinner/spinner';
 import { ToastService } from '../shared/ui/toast/toast.service';
@@ -19,7 +21,7 @@ interface NamedItem {
 interface Order {
   id: number;
   uuid: string | null;
-  user: NamedItem & { email: string };
+  user: NamedItem & { email: string; phone?: string | null };
   cake_size: NamedItem;
   cake_flavor: NamedItem;
   cake_decoration: NamedItem | null;
@@ -31,6 +33,8 @@ interface Order {
   paid_at: string | null;
   cancelled_at: string | null;
   active: boolean;
+  contact_phone?: string | null;
+  ready_at?: string | null;
 }
 
 interface OrderPage {
@@ -67,10 +71,16 @@ function isDate(value: unknown): value is string | null {
   return value === null || (typeof value === 'string' && !Number.isNaN(Date.parse(value)));
 }
 
+function isOptionalPhone(value: unknown): boolean {
+  return value === undefined || value === null || typeof value === 'string';
+}
+
 function isOrder(value: unknown): value is Order {
   return isRecord(value) && isId(value['id']) &&
     (value['uuid'] === null || typeof value['uuid'] === 'string') &&
     isNamedItem(value['user']) && isRecord(value['user']) && typeof value['user']['email'] === 'string' &&
+    isOptionalPhone(value['user']['phone']) && isOptionalPhone(value['contact_phone']) &&
+    (value['ready_at'] === undefined || isDate(value['ready_at'])) &&
     isNamedItem(value['cake_size']) && isNamedItem(value['cake_flavor']) &&
     (value['cake_decoration'] === null || isNamedItem(value['cake_decoration'])) &&
     (value['accompaniment'] === null || isNamedItem(value['accompaniment'])) &&
@@ -105,6 +115,7 @@ export class Orders {
   private readonly api = inject(ApiService);
   private readonly toast = inject(ToastService);
   private readonly count = inject(OrdersCountService);
+  private readonly emailNotifications = inject(EmailNotificationService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   private readonly requests = new Subject<{ page: number; filter: string }>();
@@ -246,8 +257,24 @@ export class Orders {
         this.dialog().nativeElement.close();
         if (completing) {
           this.toast.success('Pedido concluído.');
+          this.emailNotifications
+            .notify('order_ready', {
+              to: order.user.email,
+              orderId: order.id,
+              orderCode: order.uuid,
+              customerName: order.user.name,
+            })
+            .subscribe();
           this.refresh();
         } else if (isOrderStatus(response)) {
+          this.emailNotifications
+            .notify('order_cancelled', {
+              to: order.user.email,
+              orderId: order.id,
+              orderCode: order.uuid,
+              customerName: order.user.name,
+            })
+            .subscribe();
           this.items.update((items) => items.map((item) => item.id === order.id ? { ...item, ...response } : item));
           this.toast.success('Pedido cancelado.');
           if (!response.active || !response.paid) {
@@ -260,6 +287,30 @@ export class Orders {
         this.actionError.set(this.errorMessage(error, 'Não foi possível alterar o pedido.'));
       },
     });
+  }
+
+  /** Telefone de contato do pedido: o do checkout tem prioridade sobre o do cadastro. */
+  protected contactPhone(order: Order): string | null {
+    return order.contact_phone ?? order.user.phone ?? null;
+  }
+
+  protected contactPhoneLabel(order: Order): string {
+    return formatPhone(this.contactPhone(order));
+  }
+
+  protected whatsappContactLink(order: Order): string | null {
+    return whatsappLink(
+      this.contactPhone(order),
+      'Olá! Seu pedido na Confitto está pronto.',
+    );
+  }
+
+  protected telContactLink(order: Order): string | null {
+    return telLink(this.contactPhone(order));
+  }
+
+  protected isReady(order: Order): boolean {
+    return Boolean(order.ready_at) && !order.cancelled_at;
   }
 
   protected refreshAfterFailure(): void {

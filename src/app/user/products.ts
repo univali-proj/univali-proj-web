@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { AuthService } from '../core/auth/auth.service';
 import { ApiService } from '../core/http/api.service';
 import { formatReais } from '../shared/currency';
+import { isValidBrazilianPhone, normalizePhone } from '../shared/phone';
 import { PageHeader } from '../shared/ui/page-header/page-header';
 import { Spinner } from '../shared/ui/spinner/spinner';
 import { isCheckoutOrder } from './checkout';
@@ -77,6 +78,11 @@ export class UserProducts {
       return;
     }
     this.cache.initialize(userId);
+    // Pré-preenche o telefone de contato com o do cadastro, se houver (issue #18).
+    const accountPhone = this.auth.user()?.phone;
+    if (!this.draft().contactPhone && accountPhone) {
+      this.cache.update({ contactPhone: accountPhone });
+    }
     if (this.draft().step > this.maxStep()) {
       this.cache.update({ step: this.maxStep() });
     }
@@ -133,6 +139,11 @@ export class UserProducts {
     this.cache.update({ address });
   }
 
+  protected updateContactPhone(contactPhone: string): void {
+    this.formError.set('');
+    this.cache.update({ contactPhone });
+  }
+
   protected updateQuantity(quantity: string): void {
     this.formError.set('');
     this.cache.update({ quantity });
@@ -155,6 +166,12 @@ export class UserProducts {
       this.formError.set('Informe o endereço para entrega.');
       return;
     }
+    const contactPhone = draft.contactPhone.trim();
+    if (contactPhone && !isValidBrazilianPhone(contactPhone)) {
+      this.formError.set('Informe um telefone de contato válido com DDD, ou deixe o campo vazio.');
+      return;
+    }
+    const normalizedContactPhone = contactPhone ? normalizePhone(contactPhone) : null;
     const payload = {
       cake_size_id: draft.size.id,
       cake_flavor_id: draft.flavor.id,
@@ -163,6 +180,8 @@ export class UserProducts {
       accompaniment_quantity: draft.accompaniment ? quantity : null,
       delivery: draft.delivery,
       address: draft.delivery ? address : null,
+      // Só envia contact_phone se preenchido (issue #18).
+      ...(normalizedContactPhone ? { contact_phone: normalizedContactPhone } : {}),
     };
     this.formError.set('');
     this.cache.update({ uncertain: true });

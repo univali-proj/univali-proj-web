@@ -29,6 +29,17 @@
       </div>
       }
 
+      @if (authMode() === 'register') {
+      <div class="field-group">
+        <label class="field-label" for="login-phone">Telefone de contato (opcional)</label>
+        <input #phoneField id="login-phone" class="field" name="phone" type="tel" autocomplete="tel"
+          inputmode="tel" placeholder="(47) 99999-9999" [value]="phone()"
+          [attr.aria-invalid]="authError() && phone().trim() ? 'true' : null"
+          aria-describedby="auth-error" (input)="updatePhone(phoneField.value)" />
+        <p class="field-hint">Usado para avisar quando seu pedido estiver pronto.</p>
+      </div>
+      }
+
       <div class="field-group">
         <label class="field-label" for="login-email">E-mail</label>
         <input #emailField id="login-email" class="field" name="email" type="email" autocomplete="email" required
@@ -43,6 +54,14 @@
           placeholder="Senha" [value]="password()" [attr.aria-invalid]="authError() && !password() ? 'true' : null"
           aria-describedby="auth-error" (input)="updatePassword(passwordField.value)" />
       </div>
+
+      @if (authMode() === 'login') {
+      <label class="remember-me">
+        <input #rememberField type="checkbox" name="remember-me" [checked]="rememberMe()"
+          (change)="updateRememberMe(rememberField.checked)" />
+        Lembre da minha sessão
+      </label>
+      }
 
       @if (authSuccess()) {
       <p class="field-hint login-feedback" aria-live="polite">{{ authSuccess() }}</p>
