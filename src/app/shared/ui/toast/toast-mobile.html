@@ -1,0 +1,12 @@
+<div class="toast-container" aria-live="polite" aria-relevant="additions">
+  @for (item of toast.toasts(); track item.id) {
+  <div class="toast" [class.dragging]="swipeOffset(item.id) !== 0"
+    [style.transform]="'translateX(' + swipeOffset(item.id) + 'px)'"
+    (pointerdown)="startSwipe($event, item.id)" (pointermove)="moveSwipe($event)"
+    (pointerup)="endSwipe($event)" (pointercancel)="endSwipe($event, true)">
+    <ng-icon class="toast-icon" [class]="item.type" [name]="types[item.type].icon" aria-hidden="true" />
+    <span class="toast-message"><span class="sr-only">{{ types[item.type].label }}: </span>{{ item.message }}</span>
+    <button class="toast-dismiss" type="button" (click)="toast.dismiss(item.id)">Dispensar</button>
+  </div>
+  }
+</div>

@@ -1,0 +1,54 @@
+<app-page-header title="Pedidos" description="Acompanhe seus pedidos pagos ou cancelados." />
+
+<section class="table-card" aria-label="Pedidos pagos ou cancelados">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Código</th>
+          <th scope="col">Tamanho</th>
+          <th scope="col">Sabor</th>
+          <th scope="col">Decoração</th>
+          <th scope="col">Acompanhamento</th>
+          <th scope="col">Entrega</th>
+          <th scope="col">Pagamento</th>
+          <th scope="col">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (orders.loading()) {
+        <tr><td class="message" colspan="8"><app-spinner [diameter]="18" /> Carregando pedidos...</td></tr>
+        } @else if (orders.error()) {
+        <tr><td class="message" colspan="8"><span role="alert">{{ orders.error() }}</span>
+          <button class="retry-button" type="button" (click)="orders.retry()">Tentar novamente</button></td></tr>
+        } @else if (items().length === 0) {
+        <tr><td class="message" colspan="8">{{ orders.total() ? 'Nenhum pedido pago ou cancelado nesta página.' : 'Nenhum pedido encontrado.' }}</td></tr>
+        } @else {
+        @for (order of items(); track order.id) {
+        <tr>
+          <td class="order-code">{{ order.uuid ?? 'Sem código' }}</td>
+          <td>{{ order.cake_size.name }}</td>
+          <td>{{ order.cake_flavor.name }}</td>
+          <td>{{ order.cake_decoration?.name ?? 'Nenhuma' }}</td>
+          <td>{{ order.accompaniment?.name ?? 'Nenhum' }}@if (order.accompaniment && order.accompaniment_quantity) { ({{ order.accompaniment_quantity }}) }</td>
+          <td>{{ order.delivery ? (order.address ?? 'Endereço não informado') : 'Retirada na loja' }}</td>
+          <td>{{ order.paid_at ? (order.paid_at | date:'dd/MM/yyyy HH:mm') : (order.paid ? 'Pago' : 'Não pago') }}</td>
+          <td>
+            @if (order.cancelled_at) {
+            <span class="status status-cancelled">Cancelado</span>
+            <span class="status-date">{{ order.cancelled_at | date:'dd/MM/yyyy HH:mm' }}</span>
+            } @else {
+            <span class="status status-paid">Pago</span>
+            }
+          </td>
+        </tr>
+        }
+        }
+      </tbody>
+    </table>
+  </div>
+  @if (!orders.error() && orders.total() > 0) {
+  <app-user-pagination [page]="orders.page()" [totalPages]="orders.totalPages()" [disabled]="orders.loading()"
+    description="Paginação de todos os pedidos ativos" (changePage)="orders.load($event)" />
+  }
+</section>
