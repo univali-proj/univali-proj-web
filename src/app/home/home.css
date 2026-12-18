@@ -1,0 +1,120 @@
+@reference '../../styles.css';
+
+:host {
+  display: block;
+}
+
+.page-width {
+  width: min(100% - 3rem, 74rem);
+  margin-inline: auto;
+}
+
+.home-page {
+  padding-block: 4rem 6rem;
+}
+
+.home-hero {
+  max-width: 42rem;
+}
+
+h1,
+h2,
+h3 {
+  color: theme('colors.ink.primary');
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(2.75rem, 6vw, 4.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.055em;
+}
+
+h2 {
+  font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+  line-height: 1.15;
+  letter-spacing: -0.045em;
+}
+
+h3 {
+  font-size: 1.125rem;
+  letter-spacing: -0.025em;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.75rem;
+  margin-top: 2.25rem;
+}
+
+.section-heading {
+  margin-block: 5rem 2.5rem;
+}
+
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.service-card {
+  border: 1px solid theme('colors.line.subtle');
+  border-top: 3px solid theme('colors.brand.600');
+  border-radius: 0.375rem;
+  background: theme('colors.canvas');
+  padding: 1.5rem;
+}
+
+.service-card p {
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+  line-height: 2;
+  color: theme('colors.ink.tertiary');
+}
+
+.address-panel {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 2rem 4rem;
+  margin-top: 5rem;
+  padding: 3rem;
+  border-radius: 0.375rem;
+  background: theme('colors.secondary.600');
+}
+
+.address-panel .eyebrow {
+  margin-bottom: 0.75rem;
+}
+
+address {
+  font-style: normal;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.75;
+}
+
+@media (max-width: 767px) {
+  .page-width {
+    width: min(100% - 2.5rem, 36rem);
+  }
+
+  .home-page {
+    padding-block: 3rem 4rem;
+  }
+
+  .section-heading {
+    margin-block: 3.5rem 2rem;
+  }
+
+  .address-panel {
+    grid-template-columns: 1fr;
+    margin-top: 3.5rem;
+    padding: 1.75rem;
+  }
+}
